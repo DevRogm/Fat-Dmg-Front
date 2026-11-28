@@ -32,8 +32,11 @@ export const startActivation = (payload) =>
 /** @returns {Promise<Profile>} */
 export const verifyActivation = () => request('profiles/me/activation/verify/', { method: 'POST' })
 
-/** @returns {Promise<ProfileScore[]>} max 20 najlepszych wyników */
+/** @returns {Promise<ProfileScore[]>} max 100 najlepszych wyników */
 export const getTopScores = (profileId) => request(`profiles/${profileId}/top-scores/`)
+
+/** @returns {Promise<ProfileScore[]>} max 100 ostatnio zapisanych bitew, od najnowszej */
+export const getRecentBattles = (profileId) => request(`profiles/${profileId}/recent-battles/`)
 
 /**
  * Szukanie zarejestrowanych, aktywnych graczy po fragmencie nicku (bez końcówki -x/-p).

@@ -28,6 +28,8 @@ defineProps({
       <RouterLink :to="{ name: 'activate' }">Przejdź do aktywacji</RouterLink>
     </p>
 
+    <p v-else-if="!row" class="muted">Nie dołączyłeś do wydarzenia.</p>
+
     <template v-else>
       <div class="current">
         <p class="position">
@@ -36,9 +38,9 @@ defineProps({
         </p>
         <p class="best">
           <span class="muted">Najlepszy wynik w evencie</span>
-          <strong>{{ formatNumber(row?.best_damage) }}</strong>
+          <strong>{{ row.best_damage == null ? 'Brak' : formatNumber(row.best_damage) }}</strong>
         </p>
-        <TankBadge v-if="row?.best_tank" :tank="row.best_tank" />
+        <TankBadge v-if="row.best_tank" :tank="row.best_tank" />
       </div>
     </template>
   </section>

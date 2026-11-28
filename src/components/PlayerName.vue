@@ -10,6 +10,8 @@ const props = defineProps({
   consoleType: { type: String, default: null },
   /** Tekst, gdy gracz nie ma nicku. */
   fallback: { type: String, default: '—' },
+  /** Kolorowe podkreślenie konsoli – używane tylko w tabeli wyników. */
+  colored: { type: Boolean, default: false },
 })
 
 const consoleName = computed(() => (props.consoleType ? formatConsole(props.consoleType) : null))
@@ -18,7 +20,7 @@ const consoleName = computed(() => (props.consoleType ? formatConsole(props.cons
 <template>
   <span
     class="player-name"
-    :class="{ xbox: consoleType === 'x', playstation: consoleType === 'p' }"
+    :class="{ xbox: colored && consoleType === 'x', playstation: colored && consoleType === 'p' }"
     :title="consoleName ?? undefined"
   >
     <template v-if="nickname">

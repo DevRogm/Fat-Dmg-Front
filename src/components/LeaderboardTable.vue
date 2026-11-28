@@ -15,6 +15,8 @@ const props = defineProps({
   /** Gdy ustawione: tabela jest dzielona na strony po tyle wierszy. */
   pageSize: { type: Number, default: null },
   title: { type: String, default: 'Tabela wyników' },
+  /** Dopełnia ostatnią stronę pustymi wierszami, żeby tabela miała stałą wysokość. */
+  padRows: { type: Boolean, default: false },
 })
 
 const page = ref(1)
@@ -33,6 +35,9 @@ const visibleRows = computed(() => {
 const truncated = computed(
   () => !paged.value && props.limit != null && props.rows.length > props.limit,
 )
+const fillerCount = computed(() =>
+  props.padRows && paged.value ? Math.max(0, props.pageSize - visibleRows.value.length) : 0,
+)
 const rangeEnd = computed(() => Math.min(offset.value + props.pageSize, props.rows.length))
 
 // Dane odświeżają się w tle (może ubyć uczestników) – nie zostajemy za ostatnią stroną.
@@ -48,7 +53,13 @@ const caption = computed(() => {
 
 <template>
   <section class="panel board">
-    <h2>{{ title }}</h2>
+    <div class="head">
+      <h2>{{ title }}</h2>
+      <ul class="legend" aria-label="Legenda: kolor podkreślenia nicku oznacza konsolę">
+        <li><span class="swatch xbox" aria-hidden="true" /> Xbox</li>
+        <li><span class="swatch playstation" aria-hidden="true" /> PlayStation</li>
+      </ul>
+    </div>
 
     <p v-if="rows.length === 0" class="muted">Nikt jeszcze nie dołączył do eventu.</p>
 
@@ -62,10 +73,10 @@ const caption = computed(() => {
           </caption>
           <thead>
             <tr>
-              <th scope="col" class="num">#</th>
-              <th scope="col">Gracz</th>
-              <th scope="col" class="num">Damage</th>
-              <th scope="col">Czołg</th>
+              <th scope="col" class="num col-place">#</th>
+              <th scope="col" class="col-player">Gracz</th>
+              <th scope="col" class="num col-damage">Damage</th>
+              <th scope="col" class="col-tank">Czołg</th>
             </tr>
           </thead>
           <tbody>
@@ -82,10 +93,14 @@ const caption = computed(() => {
                   :profile-id="row.profile_id"
                   :nickname="row.nickname"
                   :console-type="row.console"
+                  colored
                 />
               </td>
               <td class="num damage">{{ formatNumber(row.best_damage) }}</td>
-              <td><TankBadge :tank="row.best_tank" /></td>
+              <td class="tank-cell"><TankBadge :tank="row.best_tank" /></td>
+            </tr>
+            <tr v-for="n in fillerCount" :key="`filler-${n}`" class="filler" aria-hidden="true">
+              <td colspan="4"></td>
             </tr>
           </tbody>
         </table>
@@ -129,6 +144,52 @@ const caption = computed(() => {
   flex-direction: column;
 }
 
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.head h2 {
+  margin: 0;
+}
+
+/* Legenda: te same kolory co podkreślenie nicku (PlayerName). */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 1.25rem;
+  height: 0.2rem;
+  border-radius: 1px;
+}
+
+.swatch.xbox {
+  background: var(--console-xbox);
+}
+
+.swatch.playstation {
+  background: var(--console-playstation);
+}
+
 .table-wrap {
   overflow-x: auto;
 }
@@ -156,6 +217,45 @@ const caption = computed(() => {
 .table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* Każdy wiersz ma dokładnie tę samą wysokość – z wynikiem (zdjęcie czołgu) i bez.
+   Wysokość zadajemy komórce, a zawartość jest niższa od niej (czołg 1.75rem). */
+.table tbody td {
+  height: 2.75rem;
+  padding-block: 0;
+}
+
+/* Czołg jako blok (a nie inline-flex): inaczej o wysokości wiersza decydowałaby linia
+   tekstu z odstępem pod linią bazową i wiersz z czołgiem byłby wyższy niż bez. */
+.tank-cell :deep(.tank) {
+  display: flex;
+}
+
+.col-place {
+  width: 3rem;
+}
+
+.col-damage {
+  width: 6.5rem;
+}
+
+.col-player {
+  width: 38%;
+}
+
+.col-tank {
+  width: 62%;
+}
+
+/* max-width: 0 + overflow pozwala uciąć zbyt długi tekst wielokropkiem zamiast
+   rozpychać wiersz. */
+.nickname,
+.tank-cell {
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .place {

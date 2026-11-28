@@ -9,7 +9,7 @@ defineProps({
   <span v-if="tank" class="tank">
     <img v-if="tank.img" :src="tank.img" alt="" class="tank-img" loading="lazy" />
     <span v-else class="tank-img tank-img-empty" aria-hidden="true" />
-    <span class="tank-name">{{ tank.name }}</span>
+    <span class="tank-name" :title="tank.name">{{ tank.name }}</span>
   </span>
   <span v-else class="muted">—</span>
 </template>
@@ -20,6 +20,7 @@ defineProps({
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
+  max-width: 100%;
 }
 
 .tank-img {
@@ -36,6 +37,7 @@ defineProps({
 }
 
 .tank-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

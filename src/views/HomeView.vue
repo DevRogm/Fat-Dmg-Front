@@ -120,7 +120,7 @@ const myPosition = computed(() =>
       <!-- Tabela, wynik i bitwy mają sens tylko wtedy, gdy trwa event -->
       <template v-if="event">
         <div class="area-board">
-          <LeaderboardTable :rows="leaderboard" :highlight-profile-id="myProfileId" :page-size="10" />
+          <LeaderboardTable :rows="leaderboard" :highlight-profile-id="myProfileId" :page-size="10" pad-rows />
         </div>
 
         <div class="area-battles side">

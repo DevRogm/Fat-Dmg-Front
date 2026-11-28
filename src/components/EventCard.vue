@@ -42,11 +42,13 @@ const mineInTop = computed(
     <ul class="chips" aria-label="Wymagania eventu">
       <li class="chip">Tier: {{ formatTier(event.tank_tier) }}</li>
       <li class="chip">Typ czołgu: {{ formatTankType(event.tank_type).toLowerCase() }}</li>
-      <li class="chip chip-muted">Graczy: {{ event.participants_count ?? 0 }}</li>
     </ul>
 
-    <p class="dates muted">
-      {{ formatDateTime(event.start_date) }} – {{ formatDateTime(event.end_date) }}
+    <p class="meta muted">
+      <span class="dates">
+        {{ formatDateTime(event.start_date) }} – {{ formatDateTime(event.end_date) }}
+      </span>
+      <span class="players">Graczy: {{ event.participants_count ?? 0 }}</span>
     </p>
 
     <ol v-if="top.length" class="rows" aria-label="Najlepsza trójka">
@@ -145,6 +147,7 @@ const mineInTop = computed(
 
 .chip {
   padding: 0.1rem 0.55rem;
+  white-space: nowrap;
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--accent);
@@ -152,13 +155,19 @@ const mineInTop = computed(
   border-radius: 999px;
 }
 
-.chip-muted {
-  color: var(--text-muted);
-  border-color: var(--border);
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1rem 0.75rem;
+  margin: 0;
 }
 
-.dates {
-  margin: 0;
+.players {
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .rows {
@@ -169,11 +178,13 @@ const mineInTop = computed(
   list-style: none;
 }
 
+/* Stała wysokość: wiersz z wynikiem i bez (sama kreska) wygląda tak samo. */
 .row {
   display: grid;
   grid-template-columns: 1.75rem minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.5rem;
+  min-height: 4rem;
   padding: 0.4rem 0.5rem;
   border-bottom: 1px solid var(--border);
 }

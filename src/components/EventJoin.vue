@@ -26,6 +26,8 @@ const error = ref('')
 const open = computed(
   () => !props.event.is_finished && now.value < new Date(props.event.end_date).getTime(),
 )
+// Dołączony gracz nie widzi tu nic: jego udział pokazuje karta „Twój wynik”.
+const showJoin = computed(() => !props.participating && open.value)
 
 async function join() {
   error.value = ''
@@ -42,12 +44,8 @@ async function join() {
 </script>
 
 <template>
-  <div class="join">
-    <p v-if="participating" class="muted">
-      {{ open ? 'Bierzesz udział w evencie ✓' : 'Brałeś udział w tym evencie ✓' }}
-    </p>
-
-    <template v-else-if="open">
+  <div v-if="showJoin || error" class="join">
+    <template v-if="showJoin">
       <button
         v-if="auth.isAuthenticated && auth.isActive"
         class="btn"

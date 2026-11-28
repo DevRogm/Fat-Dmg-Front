@@ -258,7 +258,7 @@ onMounted(checkOpenEvent)
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
   gap: 1rem;
-  align-items: start;
+  grid-auto-rows: 1fr; /* wszystkie karty tej samej wysokości */
   transition: opacity 0.15s;
 }
 

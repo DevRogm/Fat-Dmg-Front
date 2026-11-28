@@ -9,6 +9,8 @@ const props = defineProps({
   scores: { type: Array, default: () => [] },
   perPage: { type: Number, default: 10 },
   caption: { type: String, default: 'Najlepsze wyniki' },
+  /** Kolumna z numerem pozycji (ranking). Dla listy chronologicznej wyłącz. */
+  ranked: { type: Boolean, default: true },
 })
 
 const pager = usePagination(() => props.scores, props.perPage)
@@ -25,7 +27,7 @@ const pager = usePagination(() => props.scores, props.perPage)
         </caption>
         <thead>
           <tr>
-            <th scope="col" class="num">#</th>
+            <th v-if="ranked" scope="col" class="num">#</th>
             <th scope="col" class="num">Damage</th>
             <th scope="col">Czołg</th>
             <th scope="col">Event</th>
@@ -37,7 +39,7 @@ const pager = usePagination(() => props.scores, props.perPage)
             v-for="(score, index) in pager.items.value"
             :key="`${score.event_id}-${score.tank.tank_id}-${pager.offset.value + index}`"
           >
-            <td class="num muted">{{ pager.offset.value + index + 1 }}</td>
+            <td v-if="ranked" class="num muted">{{ pager.offset.value + index + 1 }}</td>
             <td class="num damage">{{ formatNumber(score.damage) }}</td>
             <td><TankBadge :tank="score.tank" /></td>
             <td>{{ score.event }}</td>

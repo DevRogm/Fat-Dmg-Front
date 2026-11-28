@@ -8,6 +8,8 @@ defineProps({
   profileId: { type: Number, default: null },
   nickname: { type: String, required: true },
   consoleType: { type: String, default: null },
+  /** Kolorowe podkreślenie konsoli (tabela wyników). */
+  colored: { type: Boolean, default: false },
 })
 </script>
 
@@ -17,9 +19,9 @@ defineProps({
     class="player-link"
     :to="{ name: 'stats', params: { id: profileId } }"
   >
-    <PlayerName :nickname="nickname" :console-type="consoleType" />
+    <PlayerName :nickname="nickname" :console-type="consoleType" :colored="colored" />
   </RouterLink>
-  <PlayerName v-else :nickname="nickname" :console-type="consoleType" />
+  <PlayerName v-else :nickname="nickname" :console-type="consoleType" :colored="colored" />
 </template>
 
 <style scoped>

@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 import * as profilesApi from '@/api/profiles'
 import BestResultTile from '@/components/BestResultTile.vue'
 import PlayerName from '@/components/PlayerName.vue'
+import TopScoresTable from '@/components/TopScoresTable.vue'
 import { useAuthStore } from '@/stores/auth'
 import { formatConsole } from '@/utils/format'
 
@@ -12,6 +13,10 @@ const auth = useAuthStore()
 
 /** @type {import('vue').Ref<import('@/api/profiles').ProfileScore[]>} */
 const scores = ref([])
+/** @type {import('vue').Ref<import('@/api/profiles').ProfileScore[]>} */
+const recentBattles = ref([])
+const loadingBattles = ref(false)
+const battlesError = ref('')
 const loadingProfile = ref(!auth.profile)
 const profileError = ref('')
 
@@ -31,17 +36,27 @@ async function loadProfile() {
   }
 }
 
-/** Wyniki służą tylko do wyznaczenia najlepszego wyniku; błąd nie psuje strony. */
+/**
+ * Najlepsze wyniki służą tylko do wyznaczenia najlepszego wyniku (błąd nie psuje strony),
+ * a ostatnie bitwy mają własny komunikat błędu.
+ */
 async function loadScores() {
-  if (!profile.value?.id || !profile.value.is_active) {
+  const id = profile.value?.id
+  if (!id || !profile.value.is_active) {
     scores.value = []
+    recentBattles.value = []
+    battlesError.value = ''
     return
   }
-  try {
-    scores.value = await profilesApi.getTopScores(profile.value.id)
-  } catch {
-    scores.value = []
-  }
+  loadingBattles.value = true
+  const [top, recent] = await Promise.allSettled([
+    profilesApi.getTopScores(id),
+    profilesApi.getRecentBattles(id),
+  ])
+  scores.value = top.status === 'fulfilled' ? top.value : []
+  recentBattles.value = recent.status === 'fulfilled' ? recent.value : []
+  battlesError.value = recent.status === 'rejected' ? recent.reason.message : ''
+  loadingBattles.value = false
 }
 
 onMounted(() => {
@@ -99,6 +114,24 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, { immedia
           Profil nie jest aktywny, więc nie możesz dołączać do eventów.
           <RouterLink :to="{ name: 'activate' }">Aktywuj konto</RouterLink>
         </p>
+      </section>
+
+      <section v-if="profile.is_active" class="panel">
+        <h2>Ostatnie bitwy (max. 100)</h2>
+        <p v-if="loadingBattles" class="muted">Ładowanie…</p>
+        <p v-else-if="battlesError" class="alert" role="alert">
+          Nie udało się pobrać bitew: {{ battlesError }}
+          <button class="btn btn-secondary btn-small" type="button" @click="loadScores">
+            Spróbuj ponownie
+          </button>
+        </p>
+        <p v-else-if="recentBattles.length === 0" class="muted">Brak zapisanych bitew.</p>
+        <TopScoresTable
+          v-else
+          :scores="recentBattles"
+          :ranked="false"
+          caption="Ostatnie bitwy"
+        />
       </section>
     </template>
   </div>

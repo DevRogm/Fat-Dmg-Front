@@ -35,7 +35,7 @@ defineProps({
       </div>
     </li>
   </ol>
-  <p v-else class="muted empty">—</p>
+  <p v-else class="muted empty">Brak</p>
 </template>
 
 <style scoped>
@@ -48,14 +48,20 @@ defineProps({
   list-style: none;
 }
 
+.battles li {
+  min-width: 0;
+}
+
 .line {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .damage {
+  flex: none;
   font-variant-numeric: tabular-nums;
 }
 
