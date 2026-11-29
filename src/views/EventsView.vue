@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import * as eventsApi from '@/api/events'
@@ -9,12 +10,13 @@ import { useNow } from '@/composables/useNow'
 import { useAuthStore } from '@/stores/auth'
 import { TANK_TYPE_OPTIONS, TIER_OPTIONS } from '@/utils/format'
 
+const { t } = useI18n({ useScope: 'global' })
 const PAGE_SIZE = 20
-const STATUS_OPTIONS = [
-  { value: 'all', label: 'Wszystkie' },
-  { value: 'running', label: 'Trwające' },
-  { value: 'finished', label: 'Zakończone' },
-]
+const STATUS_OPTIONS = computed(() => [
+  { value: 'all', label: t('common.all') },
+  { value: 'running', label: t('events.statusRunning') },
+  { value: 'finished', label: t('events.statusFinished') },
+])
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -109,21 +111,21 @@ onMounted(checkOpenEvent)
 <template>
   <div class="events">
     <header class="top">
-      <h1>Wydarzenia</h1>
+      <h1>{{ $t('events.title') }}</h1>
 
       <div v-if="auth.isAdmin" class="admin">
         <button class="btn" type="button" :disabled="!!openEvent" @click="dialog.open()">
-          Dodaj wydarzenie
+          {{ $t('events.add') }}
         </button>
         <p v-if="openEvent" class="muted">
-          Trwa już „{{ openEvent.title }}”. Nowe wydarzenie dodasz po jego zamknięciu.
+          {{ $t('events.alreadyRunning', { title: openEvent.title }) }}
         </p>
       </div>
     </header>
 
     <form class="filters" @submit.prevent>
       <div class="field">
-        <label for="f-status">Status</label>
+        <label for="f-status">{{ $t('common.status') }}</label>
         <select
           id="f-status"
           :value="filters.status"
@@ -140,19 +142,19 @@ onMounted(checkOpenEvent)
           :value="filters.tier"
           @change="setFilters({ tier: $event.target.value })"
         >
-          <option value="">Wszystkie</option>
+          <option value="">{{ $t('common.all') }}</option>
           <option v-for="o in TIER_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
         </select>
       </div>
 
       <div class="field">
-        <label for="f-type">Typ czołgu</label>
+        <label for="f-type">{{ $t('common.tankType') }}</label>
         <select
           id="f-type"
           :value="filters.type"
           @change="setFilters({ type: $event.target.value })"
         >
-          <option value="">Wszystkie</option>
+          <option value="">{{ $t('common.all') }}</option>
           <option v-for="o in TANK_TYPE_OPTIONS" :key="o.value" :value="o.value">
             {{ o.label }}
           </option>
@@ -165,43 +167,45 @@ onMounted(checkOpenEvent)
         type="button"
         @click="setFilters({ status: 'all', tier: '', type: '' })"
       >
-        Wyczyść filtry
+        {{ $t('events.clearFilters') }}
       </button>
     </form>
 
     <p v-if="error" class="alert" role="alert">
-      Nie udało się pobrać wydarzeń: {{ error }}
+      {{ $t('events.loadFailed', { error }) }}
       <button class="btn btn-secondary btn-small" type="button" @click="load">
-        Spróbuj ponownie
+        {{ $t('common.retry') }}
       </button>
     </p>
 
-    <p v-else-if="loading && events.length === 0" class="muted">Ładowanie…</p>
+    <p v-else-if="loading && events.length === 0" class="muted">{{ $t('common.loading') }}</p>
 
-    <p v-else-if="events.length === 0" class="muted">Brak wydarzeń dla wybranych filtrów.</p>
+    <p v-else-if="events.length === 0" class="muted">{{ $t('events.empty') }}</p>
 
     <template v-else>
       <div class="grid" :aria-busy="loading" :class="{ busy: loading }">
         <EventCard v-for="event in events" :key="event.id" :event="event" :now="now" />
       </div>
 
-      <nav v-if="pageCount > 1" class="pager" aria-label="Strony wydarzeń">
+      <nav v-if="pageCount > 1" class="pager" :aria-label="$t('events.pages')">
         <button
           class="btn btn-secondary btn-small"
           type="button"
           :disabled="filters.page <= 1"
           @click="setFilters({ page: filters.page - 1 })"
         >
-          ← Nowsze
+          ← {{ $t('common.newer') }}
         </button>
-        <span class="muted">Strona {{ filters.page }} z {{ pageCount }}</span>
+        <span class="muted">{{
+          $t('common.pageOf', { page: filters.page, count: pageCount })
+        }}</span>
         <button
           class="btn btn-secondary btn-small"
           type="button"
           :disabled="filters.page >= pageCount"
           @click="setFilters({ page: filters.page + 1 })"
         >
-          Starsze →
+          {{ $t('common.older') }} →
         </button>
       </nav>
     </template>

@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import * as accountApi from '@/api/account'
@@ -7,6 +8,7 @@ import FormField from '@/components/FormField.vue'
 import PlayerName from '@/components/PlayerName.vue'
 import { useAuthStore } from '@/stores/auth'
 
+const { t } = useI18n({ useScope: 'global' })
 const auth = useAuthStore()
 
 /** @type {import('vue').Ref<import('@/api/account').Account|null>} */
@@ -78,7 +80,7 @@ async function savePassword() {
   pwSaved.value = false
 
   if (pw.new !== pw.repeat) {
-    pwErrors.repeat = 'Hasła nie są takie same.'
+    pwErrors.repeat = t('common.passwordMismatch')
     return
   }
 
@@ -108,44 +110,43 @@ onMounted(async () => {
 
 <template>
   <section class="account container">
-    <h1>Konto</h1>
+    <h1>{{ $t('account.title') }}</h1>
 
     <p v-if="loadError" class="alert" role="alert">
       {{ loadError }}
-      <button class="btn btn-secondary btn-small" type="button" @click="load">Spróbuj ponownie</button>
+      <button class="btn btn-secondary btn-small" type="button" @click="load">{{ $t('common.retry') }}</button>
     </p>
-    <p v-else-if="loading" class="muted">Ładowanie…</p>
+    <p v-else-if="loading" class="muted">{{ $t('common.loading') }}</p>
 
     <template v-else-if="account">
       <div class="panel">
-        <h2>Profil gracza</h2>
+        <h2>{{ $t('account.playerProfile') }}</h2>
         <p class="status-row">
-          <span>Status:</span>
-          <span v-if="account.is_active_profile" class="status ok">aktywne</span>
-          <span v-else class="status off">nieaktywne</span>
+          <span>{{ $t('account.statusLabel') }}</span>
+          <span v-if="account.is_active_profile" class="status ok">{{ $t('account.active') }}</span>
+          <span v-else class="status off">{{ $t('account.inactive') }}</span>
         </p>
         <p v-if="account.is_active_profile">
-          Powiązany nick:
+          {{ $t('account.linkedNick') }}
           <strong><PlayerName :nickname="account.nickname" :console-type="account.console" /></strong>
         </p>
         <template v-else>
           <p class="muted">
-            Aktywuj konto, żeby dołączać do eventów. Wystarczy rozegrać jedną bitwę
-            wylosowanym czołgiem.
+            {{ $t('account.activateHint') }}
           </p>
-          <RouterLink class="btn link-btn" :to="{ name: 'activate' }">Aktywuj konto</RouterLink>
+          <RouterLink class="btn link-btn" :to="{ name: 'activate' }">{{ $t('common.activateAccount') }}</RouterLink>
         </template>
       </div>
 
       <form class="panel stack" @submit.prevent="saveAccount">
-        <h2>Dane konta</h2>
+        <h2>{{ $t('account.details') }}</h2>
         <p v-if="formError" class="alert" role="alert">{{ formError }}</p>
-        <p v-if="formSaved" class="success" role="status">Zapisano zmiany.</p>
+        <p v-if="formSaved" class="success" role="status">{{ $t('account.saved') }}</p>
 
         <FormField
           id="account-username"
           v-model="form.username"
-          label="Nazwa konta (login)"
+          :label="$t('account.usernameLabel')"
           autocomplete="username"
           :error="formErrors.username"
           required
@@ -153,30 +154,30 @@ onMounted(async () => {
         <FormField
           id="account-email"
           v-model="form.email"
-          label="E-mail"
+          :label="$t('common.email')"
           type="email"
           autocomplete="email"
           :error="formErrors.email"
           required
         />
         <p v-if="!account.email" class="muted">
-          Dodaj adres e-mail, żeby móc zresetować hasło, gdy je zapomnisz.
+          {{ $t('account.addEmailHint') }}
         </p>
 
         <button class="btn" type="submit" :disabled="formSaving">
-          {{ formSaving ? 'Zapisywanie…' : 'Zapisz zmiany' }}
+          {{ formSaving ? $t('common.saving') : $t('account.saveChanges') }}
         </button>
       </form>
 
       <form class="panel stack" @submit.prevent="savePassword">
-        <h2>Zmiana hasła</h2>
+        <h2>{{ $t('account.changePassword') }}</h2>
         <p v-if="pwError" class="alert" role="alert">{{ pwError }}</p>
-        <p v-if="pwSaved" class="success" role="status">Hasło zostało zmienione.</p>
+        <p v-if="pwSaved" class="success" role="status">{{ $t('account.passwordChanged') }}</p>
 
         <FormField
           id="pw-old"
           v-model="pw.old"
-          label="Obecne hasło"
+          :label="$t('account.currentPassword')"
           type="password"
           autocomplete="current-password"
           :error="pwErrors.old"
@@ -185,7 +186,7 @@ onMounted(async () => {
         <FormField
           id="pw-new"
           v-model="pw.new"
-          label="Nowe hasło"
+          :label="$t('common.newPassword')"
           type="password"
           autocomplete="new-password"
           :error="pwErrors.new"
@@ -194,7 +195,7 @@ onMounted(async () => {
         <FormField
           id="pw-repeat"
           v-model="pw.repeat"
-          label="Powtórz nowe hasło"
+          :label="$t('account.repeatNew')"
           type="password"
           autocomplete="new-password"
           :error="pwErrors.repeat"
@@ -202,7 +203,7 @@ onMounted(async () => {
         />
 
         <button class="btn" type="submit" :disabled="pwSaving">
-          {{ pwSaving ? 'Zapisywanie…' : 'Zmień hasło' }}
+          {{ pwSaving ? $t('common.saving') : $t('account.submitPassword') }}
         </button>
       </form>
     </template>

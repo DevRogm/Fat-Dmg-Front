@@ -35,16 +35,16 @@ onMounted(load)
 
 <template>
   <section class="achievements container">
-    <h1>Osiągnięcia</h1>
+    <h1>{{ $t('achievements.title') }}</h1>
 
     <p v-if="error" class="alert" role="alert">
       {{ error }}
       <button class="btn btn-secondary btn-small" type="button" @click="load">
-        Spróbuj ponownie
+        {{ $t('common.retry') }}
       </button>
     </p>
-    <p v-else-if="loading" class="muted">Ładowanie…</p>
-    <p v-else-if="groups.length === 0" class="muted">Na razie brak emblematów.</p>
+    <p v-else-if="loading" class="muted">{{ $t('common.loading') }}</p>
+    <p v-else-if="groups.length === 0" class="muted">{{ $t('achievements.empty') }}</p>
 
     <template v-else>
       <section v-for="group in groups" :key="group.name" class="group">

@@ -1,0 +1,330 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "none": "None",
+    "all": "All",
+    "saving": "Saving…",
+    "sending": "Sending…",
+    "username": "Username",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordRepeat": "Repeat password",
+    "passwordMismatch": "Passwords don't match.",
+    "email": "Email",
+    "logIn": "Log in",
+    "signUp": "Sign up",
+    "activateAccount": "Activate account",
+    "backToLogin": "Back to login",
+    "status": "Status",
+    "console": "Console",
+    "tankType": "Tank type",
+    "tank": "Tank",
+    "player": "Player",
+    "title": "Title",
+    "description": "Description",
+    "end": "End",
+    "place": "Place",
+    "ofTotal": "of {total}",
+    "pageOf": "Page {page} of {count}",
+    "newer": "Newer",
+    "older": "Older",
+    "bestResult": "Best result",
+    "toJoin": "{link} to join.",
+    "wip": "Coming soon",
+    "date": "Date",
+    "cancel": "Cancel"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "menu": "Menu",
+    "home": "Home",
+    "news": "News",
+    "events": "Events",
+    "stats": "Statistics",
+    "achievements": "Achievements",
+    "youtube": "YouTube",
+    "reports": "Reports",
+    "profile": "Profile",
+    "account": "Account",
+    "activation": "Activation",
+    "newPlayer": "New player",
+    "inactive": "inactive",
+    "logout": "Log out",
+    "login": "Log in",
+    "register": "Sign up",
+    "language": "Language"
+  },
+  "banner": {
+    "inactive": "Your profile is not active yet, so you can't join events."
+  },
+  "format": {
+    "daysShort": "d"
+  },
+  "tankType": {
+    "heavy": "Heavy",
+    "medium": "Medium",
+    "light": "Light",
+    "atSpg": "Tank destroyer",
+    "spg": "Artillery",
+    "unknown": "Unknown"
+  },
+  "nation": {
+    "usa": "USA",
+    "ussr": "USSR",
+    "germany": "Germany",
+    "uk": "United Kingdom",
+    "france": "France",
+    "china": "China",
+    "japan": "Japan",
+    "czech": "Czechoslovakia",
+    "sweden": "Sweden",
+    "poland": "Poland",
+    "italy": "Italy",
+    "switzerland": "Switzerland",
+    "merc": "Mercenaries",
+    "unknown": "Unknown"
+  },
+  "api": {
+    "tooMany": "Too many attempts. Please try again later.",
+    "server": "Server error ({status})",
+    "offline": "Can't connect to the server.",
+    "sessionExpired": "Your session has expired. Please log in again."
+  },
+  "home": {
+    "loadFailed": "Failed to load data: {error}",
+    "seePrevious": "See previous events →",
+    "myBattles": "Your recent battles",
+    "othersBattles": "Recent battles of other players"
+  },
+  "login": {
+    "title": "Log in",
+    "invalid": "Invalid username or password.",
+    "submitting": "Logging in…",
+    "forgot": "Forgot your password?",
+    "noAccount": "Don't have an account?"
+  },
+  "register": {
+    "title": "Sign up",
+    "submitting": "Creating account…",
+    "haveAccount": "Already have an account?"
+  },
+  "forgot": {
+    "title": "Password reset",
+    "sent": "If an account with the address {email} exists, we've sent it a link to set a new password. The link is valid for 2 hours.",
+    "intro": "Enter the email address linked to your account and we'll send you a reset link.",
+    "submit": "Send link"
+  },
+  "reset": {
+    "title": "New password",
+    "done": "Your password has been changed. You can now log in.",
+    "goLogin": "Go to login",
+    "requestNew": "Request a new link",
+    "submit": "Set password"
+  },
+  "events": {
+    "title": "Events",
+    "add": "Add event",
+    "alreadyRunning": "“{title}” is already running. You can add a new event once it has closed.",
+    "statusRunning": "Running",
+    "statusFinished": "Finished",
+    "clearFilters": "Clear filters",
+    "loadFailed": "Failed to load events: {error}",
+    "empty": "No events match the selected filters.",
+    "pages": "Event pages"
+  },
+  "eventDetail": {
+    "back": "← All events",
+    "notFoundTitle": "Event not found",
+    "notFoundText": "This event doesn't exist or has been deleted.",
+    "loadFailed": "Failed to load the event: {error}",
+    "heading": "Event",
+    "yourResult": "Your result",
+    "loginToSee": "{link} to see your result.",
+    "notParticipatedFinished": "You didn't take part in this event.",
+    "notParticipatedRunning": "You haven't joined this event yet.",
+    "fullTable": "Full leaderboard"
+  },
+  "stats": {
+    "title": "Statistics",
+    "searchOrLogin": "Search for a player by nickname or {link} to see your own statistics.",
+    "loginLink": "log in",
+    "notFoundTitle": "Player not found",
+    "notFoundText": "This player doesn't exist. Try searching by nickname.",
+    "loadFailed": "Failed to load statistics: {error}",
+    "noNickname": "Player without a nickname",
+    "noEventsMe": "You haven't taken part in any event yet.",
+    "noEventsOther": "This player hasn't taken part in any event yet.",
+    "summary": "Summary",
+    "tileEvents": "Events",
+    "tileLastPlace": "Last place",
+    "tileBestPlace": "Best place",
+    "tileBattles": "Recorded battles",
+    "tileAvgDamage": "Average damage",
+    "history": "Event history",
+    "participation": "Event participation",
+    "colEvent": "Event",
+    "colPlayers": "Players",
+    "colResult": "Result",
+    "ongoing": "ongoing",
+    "historyPages": "Event history pages",
+    "topBattles": "Best battles (TOP 100)",
+    "topBattlesCaption": "Best battles"
+  },
+  "news": {
+    "title": "News",
+    "empty": "No news yet.",
+    "author": "Author:",
+    "pages": "News pages"
+  },
+  "youtube": {
+    "title": "YouTube channel",
+    "empty": "No videos yet.",
+    "watch": "Watch on YouTube: {title}",
+    "video": "video",
+    "videoFallback": "YouTube video",
+    "pages": "Video pages"
+  },
+  "achievements": {
+    "title": "Achievements",
+    "empty": "No badges yet."
+  },
+  "info": {
+    "title": "Information",
+    "description": "News from the world of tanks and FatDmg announcements.",
+    "planned1": "News from the World of Tanks Console world.",
+    "planned2": "Announcements about new events, rule changes and how the site works."
+  },
+  "account": {
+    "title": "Account",
+    "playerProfile": "Player profile",
+    "statusLabel": "Status:",
+    "active": "active",
+    "inactive": "inactive",
+    "linkedNick": "Linked nickname:",
+    "activateHint": "Activate your account to join events. All it takes is playing one battle with a randomly assigned tank.",
+    "details": "Account details",
+    "saved": "Changes saved.",
+    "usernameLabel": "Account name (username)",
+    "addEmailHint": "Add an email address so you can reset your password if you forget it.",
+    "saveChanges": "Save changes",
+    "changePassword": "Change password",
+    "passwordChanged": "Your password has been changed.",
+    "currentPassword": "Current password",
+    "repeatNew": "Repeat new password",
+    "submitPassword": "Change password"
+  },
+  "profile": {
+    "title": "Profile",
+    "loadFailed": "Failed to load the profile: {error}",
+    "nick": "Nickname",
+    "active": "Active",
+    "inactive": "Inactive",
+    "inactiveNote": "Your profile is not active, so you can't join events.",
+    "recent": "Recent battles (max. 100)",
+    "battlesFailed": "Failed to load battles: {error}",
+    "noBattles": "No recorded battles.",
+    "recentCaption": "Recent battles"
+  },
+  "reports": {
+    "title": "Reports",
+    "intro": "Found a bug in the app or have some feedback? Describe the problem and, if you can, attach a screenshot.",
+    "thanks": "Thank you! Your report has been sent.",
+    "image": "Image (optional, up to 5 MB)",
+    "badFormat": "Allowed formats: JPEG, PNG, WebP, GIF.",
+    "tooBig": "The image can be at most 5 MB.",
+    "submit": "Send report"
+  },
+  "activation": {
+    "title": "Account activation",
+    "justDone": "Done! Your profile {nick} has been activated.",
+    "alreadyActive": "Your profile {nick} is already active.",
+    "goEvent": "Go to the event",
+    "confirm": "To confirm that this is your account, play a battle with the assigned tank.",
+    "confirmWithNick": "To confirm that this is your account ({nick}), play a battle with the assigned tank.",
+    "unknownTank": "Unknown tank",
+    "remaining": "Time remaining",
+    "step1": "Launch the game and play at least one battle with this tank.",
+    "step2": "Come back here and click “Verify”.",
+    "note": "Only a battle played after the activation started counts. Stats may show up with a delay. If verification finds nothing, wait a moment and try again.",
+    "verify": "Verify",
+    "verifying": "Verifying…",
+    "expired": "The activation time has run out. Start again.",
+    "restart": "Start over",
+    "startHint": "Enter your in-game nickname and console. We'll then draw a tank you have to play a battle with within one hour.",
+    "nickLabel": "In-game nickname (without the -x / -p suffix)",
+    "start": "Start activation",
+    "searching": "Looking for the player…"
+  },
+  "console": {
+    "x": "Xbox",
+    "p": "PlayStation"
+  },
+  "eventCard": {
+    "finished": "Finished",
+    "upcoming": "Upcoming",
+    "running": "Running",
+    "closing": "Tallying",
+    "requirements": "Event requirements",
+    "tier": "Tier: {tier}",
+    "type": "Tank type: {type}",
+    "players": "Players: {count}",
+    "top3": "Top 3",
+    "noResults": "No results.",
+    "yourResult": "Your result"
+  },
+  "eventInfo": {
+    "current": "Current event",
+    "finished": "Event finished",
+    "untilStart": "Until start",
+    "untilEnd": "Until end",
+    "tallying": "Results are being tallied",
+    "none": "No event is running right now. Check back later.",
+    "organizer": "Organizer:"
+  },
+  "eventJoin": {
+    "join": "Join the event",
+    "joining": "Joining…",
+    "activateLink": "Activate your profile"
+  },
+  "createEvent": {
+    "title": "Add event",
+    "endBeforeStart": "The end date must be later than the start date.",
+    "lockedHint": "Tank type and tier can't be changed once the first players have joined."
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "legend": "Legend: the colour of the nickname underline shows the console",
+    "empty": "Nobody has joined the event yet.",
+    "captionPaged": "{title}, page {page} of {count}",
+    "captionTop": "Top {limit}",
+    "shown": "Showing {limit} of {total} participants.",
+    "pages": "Leaderboard pages",
+    "range": "Results {from}–{to} of {total}",
+    "prev": "Previous",
+    "next": "Next"
+  },
+  "myScore": {
+    "loginToSee": "{link} to see your results.",
+    "inactive": "Activate your profile to take part in events and collect results.",
+    "goActivate": "Go to activation",
+    "notJoined": "You haven't joined the event.",
+    "bestInEvent": "Best result in the event"
+  },
+  "pagination": {
+    "pages": "Pages",
+    "prev": "Previous",
+    "next": "Next"
+  },
+  "playerSearch": {
+    "label": "Search for a player",
+    "placeholder": "Enter a nickname (min. 2 characters)",
+    "searching": "Searching…",
+    "notFound": "No such player found.",
+    "shown": "Showing {shown} of {total}. Type more letters to narrow it down."
+  },
+  "topScores": {
+    "title": "Best results",
+    "pages": "Pages: {caption}"
+  }
+}

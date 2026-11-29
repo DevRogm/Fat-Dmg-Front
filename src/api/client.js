@@ -1,4 +1,8 @@
+import i18n from '@/i18n'
+
 import { tokens } from './tokens'
+
+const t = (...args) => i18n.global.t(...args)
 
 const BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000/api').replace(/\/$/, '')
 
@@ -19,11 +23,7 @@ export class ApiError extends Error {
    * @param {any} data sparsowane body odpowiedzi (np. { username: ['...'] })
    */
   constructor(status, data) {
-    super(
-      status === 429
-        ? 'Zbyt wiele prób. Spróbuj ponownie za jakiś czas.'
-        : (extractMessage(data) ?? `Błąd serwera (${status})`),
-    )
+    super(status === 429 ? t('api.tooMany') : (extractMessage(data) ?? t('api.server', { status })))
     this.name = 'ApiError'
     this.status = status
     this.data = data
@@ -100,7 +100,8 @@ async function parseBody(res) {
  */
 export async function request(path, { method = 'GET', body, params, auth = true } = {}) {
   const send = () => {
-    const headers = {}
+    // Backend (Django LocaleMiddleware) odpowiada komunikatami w tym języku.
+    const headers = { 'Accept-Language': i18n.global.locale.value }
     // FormData (upload plików): Content-Type z boundary ustawia przeglądarka.
     const isForm = body instanceof FormData
     if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
@@ -116,7 +117,7 @@ export async function request(path, { method = 'GET', body, params, auth = true 
   try {
     res = await send()
   } catch {
-    throw new ApiError(0, { detail: 'Brak połączenia z serwerem.' })
+    throw new ApiError(0, { detail: t('api.offline') })
   }
 
   if (res.status === 401 && auth && tokens.getRefresh()) {
@@ -126,7 +127,7 @@ export async function request(path, { method = 'GET', body, params, auth = true 
     } catch {
       tokens.clear()
       authLostHandler?.()
-      throw new ApiError(401, { detail: 'Sesja wygasła. Zaloguj się ponownie.' })
+      throw new ApiError(401, { detail: t('api.sessionExpired') })
     }
   }
 

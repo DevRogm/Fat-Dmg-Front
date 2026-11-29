@@ -1,10 +1,12 @@
 <script setup>
 import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import * as eventsApi from '@/api/events'
 import FormField from '@/components/FormField.vue'
 import { TANK_TYPE_OPTIONS, TIER_OPTIONS } from '@/utils/format'
 
+const { t } = useI18n({ useScope: 'global' })
 const emit = defineEmits(['created'])
 
 const FIELDS = ['title', 'description', 'start_date', 'end_date', 'tank_type', 'tank_tier']
@@ -68,7 +70,7 @@ async function submit() {
   const start = new Date(form.start)
   const end = new Date(form.end)
   if (end <= start) {
-    errors.end_date = 'Data końca musi być późniejsza niż data startu.'
+    errors.end_date = t('createEvent.endBeforeStart')
     return
   }
 
@@ -106,21 +108,21 @@ defineExpose({ open })
 <template>
   <dialog ref="dialog" class="dialog" aria-labelledby="create-event-title" @click="onBackdropClick">
     <form class="stack" @submit.prevent="submit">
-      <h2 id="create-event-title">Dodaj wydarzenie</h2>
+      <h2 id="create-event-title">{{ $t('createEvent.title') }}</h2>
 
       <p v-if="error" class="alert" role="alert">{{ error }}</p>
 
       <FormField
         id="event-title"
         v-model="form.title"
-        label="Tytuł"
+        :label="$t('common.title')"
         maxlength="256"
         :error="errors.title"
         required
       />
 
       <div class="field">
-        <label for="event-description">Opis</label>
+        <label for="event-description">{{ $t('common.description') }}</label>
         <textarea
           id="event-description"
           v-model="form.description"
@@ -143,7 +145,7 @@ defineExpose({ open })
         <FormField
           id="event-end"
           v-model="form.end"
-          label="Koniec"
+          :label="$t('common.end')"
           type="datetime-local"
           :error="errors.end_date"
           required
@@ -152,7 +154,7 @@ defineExpose({ open })
 
       <div class="two">
         <div class="field">
-          <label for="event-type">Typ czołgu</label>
+          <label for="event-type">{{ $t('common.tankType') }}</label>
           <select id="event-type" v-model="form.tank_type">
             <option v-for="o in TANK_TYPE_OPTIONS" :key="o.value" :value="o.value">
               {{ o.label }}
@@ -172,12 +174,14 @@ defineExpose({ open })
         </div>
       </div>
 
-      <p class="muted">Typu czołgu i tieru nie da się zmienić po dołączeniu pierwszych graczy.</p>
+      <p class="muted">{{ $t('createEvent.lockedHint') }}</p>
 
       <div class="actions">
-        <button class="btn btn-secondary" type="button" @click="close">Anuluj</button>
+        <button class="btn btn-secondary" type="button" @click="close">
+          {{ $t('common.cancel') }}
+        </button>
         <button class="btn" type="submit" :disabled="saving">
-          {{ saving ? 'Zapisywanie…' : 'Dodaj wydarzenie' }}
+          {{ saving ? $t('common.saving') : $t('createEvent.title') }}
         </button>
       </div>
     </form>

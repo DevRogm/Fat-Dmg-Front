@@ -37,16 +37,16 @@ onMounted(() => load(1))
 
 <template>
   <section class="news container">
-    <h1>Aktualności</h1>
+    <h1>{{ $t('news.title') }}</h1>
 
     <p v-if="error" class="alert" role="alert">
       {{ error }}
       <button class="btn btn-secondary btn-small" type="button" @click="load()">
-        Spróbuj ponownie
+        {{ $t('common.retry') }}
       </button>
     </p>
-    <p v-else-if="loading && posts.length === 0" class="muted">Ładowanie…</p>
-    <p v-else-if="posts.length === 0" class="muted">Na razie brak newsów.</p>
+    <p v-else-if="loading && posts.length === 0" class="muted">{{ $t('common.loading') }}</p>
+    <p v-else-if="posts.length === 0" class="muted">{{ $t('news.empty') }}</p>
 
     <template v-else>
       <article v-for="post in posts" :key="post.id" class="panel post">
@@ -54,7 +54,8 @@ onMounted(() => load(1))
         <p class="muted">
           <time :datetime="post.published_at">{{ formatDateTime(post.published_at) }}</time>
           <template v-if="post.author">
-            · Autor: <PlayerName :nickname="post.author" :console-type="post.author_console" />
+            · {{ $t('news.author') }}
+            <PlayerName :nickname="post.author" :console-type="post.author_console" />
           </template>
         </p>
         <p class="content">{{ post.content }}</p>
@@ -64,9 +65,9 @@ onMounted(() => load(1))
         :page="page"
         :page-count="pageCount"
         :disabled="loading"
-        label="Strony aktualności"
-        prev-label="Nowsze"
-        next-label="Starsze"
+        :label="$t('news.pages')"
+        :prev-label="$t('common.newer')"
+        :next-label="$t('common.older')"
         @change="load"
       />
     </template>

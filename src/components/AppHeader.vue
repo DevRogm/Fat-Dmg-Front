@@ -1,11 +1,14 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import logo from '@/assets/logo.webp'
 import PlayerName from '@/components/PlayerName.vue'
+import { SUPPORTED_LOCALES, setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 
+const { locale } = useI18n({ useScope: 'global' })
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
@@ -42,22 +45,24 @@ async function logout() {
         :aria-expanded="menuOpen"
         @click="menuOpen = !menuOpen"
       >
-        Menu
+        {{ $t('nav.menu') }}
       </button>
 
-      <nav id="main-nav" class="nav" :class="{ open: menuOpen }" aria-label="Główna nawigacja">
+      <nav id="main-nav" class="nav" :class="{ open: menuOpen }" :aria-label="$t('nav.main')">
         <div class="nav-links">
-          <RouterLink :to="{ name: 'home' }">Start</RouterLink>
-          <RouterLink :to="{ name: 'news' }">Aktualności</RouterLink>
-          <RouterLink :to="{ name: 'events' }">Wydarzenia</RouterLink>
-          <RouterLink :to="{ name: 'stats' }">Statystyki</RouterLink>
-          <RouterLink :to="{ name: 'achievements' }">Osiągnięcia</RouterLink>
-          <RouterLink :to="{ name: 'youtube' }">Kanał YT</RouterLink>
-          <RouterLink :to="{ name: 'reports' }">Zgłoszenia</RouterLink>
+          <RouterLink :to="{ name: 'home' }">{{ $t('nav.home') }}</RouterLink>
+          <RouterLink :to="{ name: 'news' }">{{ $t('nav.news') }}</RouterLink>
+          <RouterLink :to="{ name: 'events' }">{{ $t('nav.events') }}</RouterLink>
+          <RouterLink :to="{ name: 'stats' }">{{ $t('nav.stats') }}</RouterLink>
+          <RouterLink :to="{ name: 'achievements' }">{{ $t('nav.achievements') }}</RouterLink>
+          <RouterLink :to="{ name: 'youtube' }">{{ $t('nav.youtube') }}</RouterLink>
+          <RouterLink :to="{ name: 'reports' }">{{ $t('nav.reports') }}</RouterLink>
           <template v-if="auth.isAuthenticated">
-            <RouterLink :to="{ name: 'profile' }">Profil</RouterLink>
-            <RouterLink :to="{ name: 'account' }">Konto</RouterLink>
-            <RouterLink v-if="needsActivation" :to="{ name: 'activate' }">Aktywacja</RouterLink>
+            <RouterLink :to="{ name: 'profile' }">{{ $t('nav.profile') }}</RouterLink>
+            <RouterLink :to="{ name: 'account' }">{{ $t('nav.account') }}</RouterLink>
+            <RouterLink v-if="needsActivation" :to="{ name: 'activate' }">{{
+              $t('nav.activation')
+            }}</RouterLink>
           </template>
         </div>
 
@@ -67,20 +72,36 @@ async function logout() {
               <PlayerName
                 :nickname="auth.profile?.nickname"
                 :console-type="auth.profile?.console"
-                fallback="Nowy gracz"
+                :fallback="$t('nav.newPlayer')"
               />
             </span>
-            <span v-if="needsActivation" class="badge">nieaktywny</span>
+            <span v-if="needsActivation" class="badge">{{ $t('nav.inactive') }}</span>
             <button class="btn btn-secondary btn-small" type="button" @click="logout">
-              Wyloguj
+              {{ $t('nav.logout') }}
             </button>
           </template>
           <template v-else>
             <RouterLink class="btn btn-secondary btn-small" :to="{ name: 'login' }">
-              Zaloguj
+              {{ $t('nav.login') }}
             </RouterLink>
-            <RouterLink class="btn btn-small" :to="{ name: 'register' }">Rejestracja</RouterLink>
+            <RouterLink class="btn btn-small" :to="{ name: 'register' }">{{
+              $t('nav.register')
+            }}</RouterLink>
           </template>
+
+          <div class="lang" role="group" :aria-label="$t('nav.language')">
+            <button
+              v-for="code in SUPPORTED_LOCALES"
+              :key="code"
+              class="lang-btn"
+              type="button"
+              :class="{ active: locale === code }"
+              :aria-pressed="locale === code"
+              @click="setLocale(code)"
+            >
+              {{ code.toUpperCase() }}
+            </button>
+          </div>
         </div>
       </nav>
     </div>
@@ -166,6 +187,32 @@ async function logout() {
 /* Linki wyglądające jak przyciski nie dostają podkreślenia */
 .nav-user a.btn {
   text-decoration: none;
+}
+
+.lang {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.lang-btn {
+  padding: 0.2rem 0.55rem;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.lang-btn:hover {
+  color: var(--text);
+}
+
+.lang-btn.active {
+  color: var(--text);
+  background: var(--border);
 }
 
 @media (max-width: 40rem) {

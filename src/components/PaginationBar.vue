@@ -3,32 +3,33 @@ defineProps({
   page: { type: Number, required: true },
   pageCount: { type: Number, required: true },
   disabled: { type: Boolean, default: false },
-  label: { type: String, default: 'Strony' },
-  prevLabel: { type: String, default: 'Poprzednia' },
-  nextLabel: { type: String, default: 'Następna' },
+  // Puste = domyślne teksty z tłumaczeń (pagination.*)
+  label: { type: String, default: '' },
+  prevLabel: { type: String, default: '' },
+  nextLabel: { type: String, default: '' },
 })
 
 defineEmits(['change'])
 </script>
 
 <template>
-  <nav v-if="pageCount > 1" class="pager" :aria-label="label">
+  <nav v-if="pageCount > 1" class="pager" :aria-label="label || $t('pagination.pages')">
     <button
       class="btn btn-secondary btn-small"
       type="button"
       :disabled="disabled || page <= 1"
       @click="$emit('change', page - 1)"
     >
-      {{ prevLabel }}
+      {{ prevLabel || $t('pagination.prev') }}
     </button>
-    <span class="muted">Strona {{ page }} z {{ pageCount }}</span>
+    <span class="muted">{{ $t('common.pageOf', { page, count: pageCount }) }}</span>
     <button
       class="btn btn-secondary btn-small"
       type="button"
       :disabled="disabled || page >= pageCount"
       @click="$emit('change', page + 1)"
     >
-      {{ nextLabel }}
+      {{ nextLabel || $t('pagination.next') }}
     </button>
   </nav>
 </template>

@@ -1,11 +1,13 @@
 <script setup>
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import FormField from '@/components/FormField.vue'
 import { useAuthStore } from '@/stores/auth'
 import { getSafeRedirect } from '@/utils/navigation'
 
+const { t } = useI18n({ useScope: 'global' })
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
@@ -25,7 +27,7 @@ async function submit() {
     if (redirect) await router.push(redirect)
     else await router.push({ name: auth.isActive ? 'home' : 'activate' })
   } catch (e) {
-    error.value = e.status === 401 ? 'Nieprawidłowy login lub hasło.' : e.message
+    error.value = e.status === 401 ? t('login.invalid') : e.message
   } finally {
     loading.value = false
   }
@@ -34,7 +36,7 @@ async function submit() {
 
 <template>
   <section class="card">
-    <h1>Logowanie</h1>
+    <h1>{{ $t('login.title') }}</h1>
 
     <form class="stack" @submit.prevent="submit">
       <p v-if="error" class="alert" role="alert">{{ error }}</p>
@@ -42,7 +44,7 @@ async function submit() {
       <FormField
         id="username"
         v-model="username"
-        label="Login"
+        :label="$t('common.username')"
         autocomplete="username"
         required
         autofocus
@@ -50,23 +52,25 @@ async function submit() {
       <FormField
         id="password"
         v-model="password"
-        label="Hasło"
+        :label="$t('common.password')"
         type="password"
         autocomplete="current-password"
         required
       />
 
       <button class="btn" type="submit" :disabled="loading">
-        {{ loading ? 'Logowanie…' : 'Zaloguj się' }}
+        {{ loading ? $t('login.submitting') : $t('common.logIn') }}
       </button>
 
       <p class="muted">
-        <RouterLink :to="{ name: 'forgot-password' }">Nie pamiętasz hasła?</RouterLink>
+        <RouterLink :to="{ name: 'forgot-password' }">{{ $t('login.forgot') }}</RouterLink>
       </p>
 
       <p class="muted">
-        Nie masz konta?
-        <RouterLink :to="{ name: 'register', query: route.query }">Zarejestruj się</RouterLink>
+        {{ $t('login.noAccount') }}
+        <RouterLink :to="{ name: 'register', query: route.query }">{{
+          $t('common.signUp')
+        }}</RouterLink>
       </p>
     </form>
   </section>

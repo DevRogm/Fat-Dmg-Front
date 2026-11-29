@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
 
 import * as profilesApi from '@/api/profiles'
@@ -13,6 +14,7 @@ import { usePagination } from '@/composables/usePagination'
 import { useAuthStore } from '@/stores/auth'
 import { formatConsole, formatNumber, formatTankType, formatTier } from '@/utils/format'
 
+const { t } = useI18n({ useScope: 'global' })
 const TOP_BATTLES_LIMIT = 100
 const EVENTS_PER_PAGE = 5
 
@@ -91,42 +93,49 @@ const tiles = computed(() => {
   const s = summary.value
   if (!s) return []
   return [
-    { label: 'Eventy', value: formatNumber(s.events_played) },
-    { label: 'Ostatnio zajęte miejsce', value: lastPlace.value ? `#${lastPlace.value}` : '—' },
-    { label: 'Najlepsze miejsce', value: s.best_place ? `#${s.best_place}` : '—' },
-    { label: 'Zapisane bitwy', value: formatNumber(s.battles_count) },
-    { label: 'Średni damage', value: formatNumber(s.average_damage) },
+    { label: t('stats.tileEvents'), value: formatNumber(s.events_played) },
+    { label: t('stats.tileLastPlace'), value: lastPlace.value ? `#${lastPlace.value}` : '—' },
+    { label: t('stats.tileBestPlace'), value: s.best_place ? `#${s.best_place}` : '—' },
+    { label: t('stats.tileBattles'), value: formatNumber(s.battles_count) },
+    { label: t('stats.tileAvgDamage'), value: formatNumber(s.average_damage) },
   ]
 })
 
 function placeLabel(row) {
-  if (!row.is_finished) return 'trwa'
+  if (!row.is_finished) return t('stats.ongoing')
   return row.place ? `#${row.place}` : '—'
 }
 </script>
 
 <template>
   <div class="stats">
-    <h1>Statystyki</h1>
+    <h1>{{ $t('stats.title') }}</h1>
 
     <PlayerSearch />
 
-    <p v-if="!id && !auth.isAuthenticated" class="muted">
-      Wyszukaj gracza po nicku albo <RouterLink :to="{ name: 'login' }">zaloguj się</RouterLink>,
-      aby zobaczyć własne statystyki.
-    </p>
+    <i18n-t
+      v-if="!id && !auth.isAuthenticated"
+      keypath="stats.searchOrLogin"
+      scope="global"
+      tag="p"
+      class="muted"
+    >
+      <template #link>
+        <RouterLink :to="{ name: 'login' }">{{ $t('stats.loginLink') }}</RouterLink>
+      </template>
+    </i18n-t>
 
-    <p v-else-if="loading && !stats" class="muted">Ładowanie…</p>
+    <p v-else-if="loading && !stats" class="muted">{{ $t('common.loading') }}</p>
 
     <section v-else-if="notFound" class="panel">
-      <h2>Nie znaleziono gracza</h2>
-      <p class="muted">Taki gracz nie istnieje. Spróbuj wyszukać go po nicku.</p>
+      <h2>{{ $t('stats.notFoundTitle') }}</h2>
+      <p class="muted">{{ $t('stats.notFoundText') }}</p>
     </section>
 
     <p v-else-if="error" class="alert" role="alert">
-      Nie udało się pobrać statystyk: {{ error }}
+      {{ $t('stats.loadFailed', { error }) }}
       <button class="btn btn-secondary btn-small" type="button" @click="load(id)">
-        Spróbuj ponownie
+        {{ $t('common.retry') }}
       </button>
     </p>
 
@@ -136,7 +145,7 @@ function placeLabel(row) {
           <PlayerName
             :nickname="stats.profile.nickname"
             :console-type="stats.profile.console"
-            fallback="Gracz bez nicku"
+            :fallback="$t('stats.noNickname')"
           />
         </h2>
         <span v-if="stats.profile.console" class="muted">
@@ -145,15 +154,15 @@ function placeLabel(row) {
       </header>
 
       <p v-if="summary.events_played === 0" class="muted">
-        {{
-          isMe
-            ? 'Nie brałeś jeszcze udziału w żadnym evencie.'
-            : 'Ten gracz nie brał jeszcze udziału w żadnym evencie.'
-        }}
+        {{ isMe ? $t('stats.noEventsMe') : $t('stats.noEventsOther') }}
       </p>
 
       <template v-else>
-        <ul class="tiles" :class="{ 'with-best': !!summary.best_result }" aria-label="Podsumowanie">
+        <ul
+          class="tiles"
+          :class="{ 'with-best': !!summary.best_result }"
+          :aria-label="$t('stats.summary')"
+        >
           <li v-for="tile in tiles" :key="tile.label" class="tile">
             <span class="tile-label">{{ tile.label }}</span>
             <strong class="tile-value">{{ tile.value }}</strong>
@@ -169,19 +178,21 @@ function placeLabel(row) {
         </ul>
 
         <section class="panel">
-          <h2>Historia eventów</h2>
+          <h2>{{ $t('stats.history') }}</h2>
           <div class="table-wrap">
             <table class="table">
               <caption class="sr-only">
-                Udział w eventach
+                {{
+                  $t('stats.participation')
+                }}
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Wydarzenie</th>
-                  <th scope="col" class="num">Miejsce</th>
-                  <th scope="col" class="num">Graczy</th>
-                  <th scope="col" class="num">Wynik</th>
-                  <th scope="col">Czołg</th>
+                  <th scope="col">{{ $t('stats.colEvent') }}</th>
+                  <th scope="col" class="num">{{ $t('common.place') }}</th>
+                  <th scope="col" class="num">{{ $t('stats.colPlayers') }}</th>
+                  <th scope="col" class="num">{{ $t('stats.colResult') }}</th>
+                  <th scope="col">{{ $t('common.tank') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -205,14 +216,14 @@ function placeLabel(row) {
           <PaginationBar
             :page="eventsPager.page.value"
             :page-count="eventsPager.pageCount.value"
-            label="Strony historii eventów"
+            :label="$t('stats.historyPages')"
             @change="eventsPager.page.value = $event"
           />
         </section>
 
         <section v-if="topBattles.length" class="panel">
-          <h2>Najlepsze bitwy (TOP 100)</h2>
-          <TopScoresTable :scores="topBattles" caption="Najlepsze bitwy" />
+          <h2>{{ $t('stats.topBattles') }}</h2>
+          <TopScoresTable :scores="topBattles" :caption="$t('stats.topBattlesCaption')" />
         </section>
       </template>
     </template>

@@ -1,10 +1,12 @@
 <script setup>
 import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import FormField from '@/components/FormField.vue'
 import { useAuthStore } from '@/stores/auth'
 
+const { t } = useI18n({ useScope: 'global' })
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
@@ -29,7 +31,7 @@ async function submit() {
   resetErrors()
 
   if (password.value !== passwordRepeat.value) {
-    errors.passwordRepeat = 'Hasła nie są takie same.'
+    errors.passwordRepeat = t('common.passwordMismatch')
     return
   }
 
@@ -53,7 +55,7 @@ async function submit() {
 
 <template>
   <section class="card">
-    <h1>Rejestracja</h1>
+    <h1>{{ $t('register.title') }}</h1>
 
     <form class="stack" @submit.prevent="submit">
       <p v-if="error" class="alert" role="alert">{{ error }}</p>
@@ -61,7 +63,7 @@ async function submit() {
       <FormField
         id="username"
         v-model="username"
-        label="Login"
+        :label="$t('common.username')"
         autocomplete="username"
         :error="errors.username"
         required
@@ -70,7 +72,7 @@ async function submit() {
       <FormField
         id="email"
         v-model="email"
-        label="E-mail"
+        :label="$t('common.email')"
         type="email"
         autocomplete="email"
         :error="errors.email"
@@ -79,7 +81,7 @@ async function submit() {
       <FormField
         id="password"
         v-model="password"
-        label="Hasło"
+        :label="$t('common.password')"
         type="password"
         autocomplete="new-password"
         :error="errors.password"
@@ -88,7 +90,7 @@ async function submit() {
       <FormField
         id="password-repeat"
         v-model="passwordRepeat"
-        label="Powtórz hasło"
+        :label="$t('common.passwordRepeat')"
         type="password"
         autocomplete="new-password"
         :error="errors.passwordRepeat"
@@ -96,12 +98,14 @@ async function submit() {
       />
 
       <button class="btn" type="submit" :disabled="loading">
-        {{ loading ? 'Tworzenie konta…' : 'Zarejestruj się' }}
+        {{ loading ? $t('register.submitting') : $t('common.signUp') }}
       </button>
 
       <p class="muted">
-        Masz już konto?
-        <RouterLink :to="{ name: 'login', query: route.query }">Zaloguj się</RouterLink>
+        {{ $t('register.haveAccount') }}
+        <RouterLink :to="{ name: 'login', query: route.query }">{{
+          $t('common.logIn')
+        }}</RouterLink>
       </p>
     </form>
   </section>

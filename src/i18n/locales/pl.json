@@ -1,0 +1,330 @@
+{
+  "common": {
+    "loading": "Ładowanie…",
+    "retry": "Spróbuj ponownie",
+    "none": "Brak",
+    "all": "Wszystkie",
+    "saving": "Zapisywanie…",
+    "sending": "Wysyłanie…",
+    "username": "Login",
+    "password": "Hasło",
+    "newPassword": "Nowe hasło",
+    "passwordRepeat": "Powtórz hasło",
+    "passwordMismatch": "Hasła nie są takie same.",
+    "email": "E-mail",
+    "logIn": "Zaloguj się",
+    "signUp": "Zarejestruj się",
+    "activateAccount": "Aktywuj konto",
+    "backToLogin": "Wróć do logowania",
+    "status": "Status",
+    "console": "Konsola",
+    "tankType": "Typ czołgu",
+    "tank": "Czołg",
+    "player": "Gracz",
+    "title": "Tytuł",
+    "description": "Opis",
+    "end": "Koniec",
+    "place": "Miejsce",
+    "ofTotal": "z {total}",
+    "pageOf": "Strona {page} z {count}",
+    "newer": "Nowsze",
+    "older": "Starsze",
+    "bestResult": "Najlepszy wynik",
+    "toJoin": "{link}, aby dołączyć.",
+    "wip": "W przygotowaniu",
+    "date": "Data",
+    "cancel": "Anuluj"
+  },
+  "nav": {
+    "main": "Główna nawigacja",
+    "menu": "Menu",
+    "home": "Start",
+    "news": "Aktualności",
+    "events": "Wydarzenia",
+    "stats": "Statystyki",
+    "achievements": "Osiągnięcia",
+    "youtube": "Kanał YT",
+    "reports": "Zgłoszenia",
+    "profile": "Profil",
+    "account": "Konto",
+    "activation": "Aktywacja",
+    "newPlayer": "Nowy gracz",
+    "inactive": "nieaktywny",
+    "logout": "Wyloguj",
+    "login": "Zaloguj",
+    "register": "Rejestracja",
+    "language": "Język"
+  },
+  "banner": {
+    "inactive": "Twój profil nie jest jeszcze aktywny, więc nie możesz dołączać do eventów."
+  },
+  "format": {
+    "daysShort": "d"
+  },
+  "tankType": {
+    "heavy": "Ciężki",
+    "medium": "Średni",
+    "light": "Lekki",
+    "atSpg": "Niszczyciel czołgów",
+    "spg": "Artyleria",
+    "unknown": "Nieznany"
+  },
+  "nation": {
+    "usa": "USA",
+    "ussr": "ZSRR",
+    "germany": "Niemcy",
+    "uk": "Wielka Brytania",
+    "france": "Francja",
+    "china": "Chiny",
+    "japan": "Japonia",
+    "czech": "Czechosłowacja",
+    "sweden": "Szwecja",
+    "poland": "Polska",
+    "italy": "Włochy",
+    "switzerland": "Szwajcaria",
+    "merc": "Najemnicy",
+    "unknown": "Nieznany"
+  },
+  "api": {
+    "tooMany": "Zbyt wiele prób. Spróbuj ponownie za jakiś czas.",
+    "server": "Błąd serwera ({status})",
+    "offline": "Brak połączenia z serwerem.",
+    "sessionExpired": "Sesja wygasła. Zaloguj się ponownie."
+  },
+  "home": {
+    "loadFailed": "Nie udało się pobrać danych: {error}",
+    "seePrevious": "Zobacz poprzednie wydarzenia →",
+    "myBattles": "Twoje ostatnie bitwy",
+    "othersBattles": "Ostatnie bitwy innych graczy"
+  },
+  "login": {
+    "title": "Logowanie",
+    "invalid": "Nieprawidłowy login lub hasło.",
+    "submitting": "Logowanie…",
+    "forgot": "Nie pamiętasz hasła?",
+    "noAccount": "Nie masz konta?"
+  },
+  "register": {
+    "title": "Rejestracja",
+    "submitting": "Tworzenie konta…",
+    "haveAccount": "Masz już konto?"
+  },
+  "forgot": {
+    "title": "Reset hasła",
+    "sent": "Jeśli konto z adresem {email} istnieje, wysłaliśmy na nie link do ustawienia nowego hasła. Link jest ważny 2 godziny.",
+    "intro": "Podaj adres e-mail przypisany do konta, a wyślemy Ci link do resetu.",
+    "submit": "Wyślij link"
+  },
+  "reset": {
+    "title": "Nowe hasło",
+    "done": "Hasło zostało zmienione. Możesz się teraz zalogować.",
+    "goLogin": "Przejdź do logowania",
+    "requestNew": "Poproś o nowy link",
+    "submit": "Ustaw hasło"
+  },
+  "events": {
+    "title": "Wydarzenia",
+    "add": "Dodaj wydarzenie",
+    "alreadyRunning": "Trwa już „{title}”. Nowe wydarzenie dodasz po jego zamknięciu.",
+    "statusRunning": "Trwające",
+    "statusFinished": "Zakończone",
+    "clearFilters": "Wyczyść filtry",
+    "loadFailed": "Nie udało się pobrać wydarzeń: {error}",
+    "empty": "Brak wydarzeń dla wybranych filtrów.",
+    "pages": "Strony wydarzeń"
+  },
+  "eventDetail": {
+    "back": "← Wszystkie wydarzenia",
+    "notFoundTitle": "Nie znaleziono wydarzenia",
+    "notFoundText": "Takie wydarzenie nie istnieje albo zostało usunięte.",
+    "loadFailed": "Nie udało się pobrać wydarzenia: {error}",
+    "heading": "Wydarzenie",
+    "yourResult": "Twój wynik",
+    "loginToSee": "{link}, aby zobaczyć swój wynik.",
+    "notParticipatedFinished": "Nie brałeś udziału w tym evencie.",
+    "notParticipatedRunning": "Nie bierzesz jeszcze udziału w tym evencie.",
+    "fullTable": "Pełna tabela wyników"
+  },
+  "stats": {
+    "title": "Statystyki",
+    "searchOrLogin": "Wyszukaj gracza po nicku albo {link}, aby zobaczyć własne statystyki.",
+    "loginLink": "zaloguj się",
+    "notFoundTitle": "Nie znaleziono gracza",
+    "notFoundText": "Taki gracz nie istnieje. Spróbuj wyszukać go po nicku.",
+    "loadFailed": "Nie udało się pobrać statystyk: {error}",
+    "noNickname": "Gracz bez nicku",
+    "noEventsMe": "Nie brałeś jeszcze udziału w żadnym evencie.",
+    "noEventsOther": "Ten gracz nie brał jeszcze udziału w żadnym evencie.",
+    "summary": "Podsumowanie",
+    "tileEvents": "Eventy",
+    "tileLastPlace": "Ostatnio zajęte miejsce",
+    "tileBestPlace": "Najlepsze miejsce",
+    "tileBattles": "Zapisane bitwy",
+    "tileAvgDamage": "Średni damage",
+    "history": "Historia eventów",
+    "participation": "Udział w eventach",
+    "colEvent": "Wydarzenie",
+    "colPlayers": "Graczy",
+    "colResult": "Wynik",
+    "ongoing": "trwa",
+    "historyPages": "Strony historii eventów",
+    "topBattles": "Najlepsze bitwy (TOP 100)",
+    "topBattlesCaption": "Najlepsze bitwy"
+  },
+  "news": {
+    "title": "Aktualności",
+    "empty": "Na razie brak newsów.",
+    "author": "Autor:",
+    "pages": "Strony aktualności"
+  },
+  "youtube": {
+    "title": "Kanał YT",
+    "empty": "Na razie brak filmów.",
+    "watch": "Obejrzyj na YouTube: {title}",
+    "video": "film",
+    "videoFallback": "Film z YouTube",
+    "pages": "Strony filmów"
+  },
+  "achievements": {
+    "title": "Osiągnięcia",
+    "empty": "Na razie brak emblematów."
+  },
+  "info": {
+    "title": "Informacje",
+    "description": "Wiadomości ze świata czołgów oraz ogłoszenia dotyczące FatDmg.",
+    "planned1": "Newsy ze świata World of Tanks Console.",
+    "planned2": "Ogłoszenia o nowych eventach, zmianach zasad i działaniu serwisu."
+  },
+  "account": {
+    "title": "Konto",
+    "playerProfile": "Profil gracza",
+    "statusLabel": "Status:",
+    "active": "aktywne",
+    "inactive": "nieaktywne",
+    "linkedNick": "Powiązany nick:",
+    "activateHint": "Aktywuj konto, żeby dołączać do eventów. Wystarczy rozegrać jedną bitwę wylosowanym czołgiem.",
+    "details": "Dane konta",
+    "saved": "Zapisano zmiany.",
+    "usernameLabel": "Nazwa konta (login)",
+    "addEmailHint": "Dodaj adres e-mail, żeby móc zresetować hasło, gdy je zapomnisz.",
+    "saveChanges": "Zapisz zmiany",
+    "changePassword": "Zmiana hasła",
+    "passwordChanged": "Hasło zostało zmienione.",
+    "currentPassword": "Obecne hasło",
+    "repeatNew": "Powtórz nowe hasło",
+    "submitPassword": "Zmień hasło"
+  },
+  "profile": {
+    "title": "Profil",
+    "loadFailed": "Nie udało się pobrać profilu: {error}",
+    "nick": "Nick",
+    "active": "Aktywny",
+    "inactive": "Nieaktywny",
+    "inactiveNote": "Profil nie jest aktywny, więc nie możesz dołączać do eventów.",
+    "recent": "Ostatnie bitwy (max. 100)",
+    "battlesFailed": "Nie udało się pobrać bitew: {error}",
+    "noBattles": "Brak zapisanych bitew.",
+    "recentCaption": "Ostatnie bitwy"
+  },
+  "reports": {
+    "title": "Zgłoszenia",
+    "intro": "Znalazłeś błąd w aplikacji albo masz uwagę? Opisz problem, a jeśli możesz, dołącz zrzut ekranu.",
+    "thanks": "Dziękujemy! Zgłoszenie zostało wysłane.",
+    "image": "Zdjęcie (opcjonalnie, do 5 MB)",
+    "badFormat": "Dozwolone formaty: JPEG, PNG, WebP, GIF.",
+    "tooBig": "Zdjęcie może mieć maksymalnie 5 MB.",
+    "submit": "Wyślij zgłoszenie"
+  },
+  "activation": {
+    "title": "Aktywacja konta",
+    "justDone": "Gotowe! Profil {nick} został aktywowany.",
+    "alreadyActive": "Twój profil {nick} jest już aktywny.",
+    "goEvent": "Przejdź do eventu",
+    "confirm": "Żeby potwierdzić, że to Twoje konto, zagraj bitwę wylosowanym czołgiem.",
+    "confirmWithNick": "Żeby potwierdzić, że to Twoje konto ({nick}), zagraj bitwę wylosowanym czołgiem.",
+    "unknownTank": "Nieznany czołg",
+    "remaining": "Pozostały czas",
+    "step1": "Uruchom grę i rozegraj co najmniej jedną bitwę tym czołgiem.",
+    "step2": "Wróć tutaj i kliknij „Zweryfikuj”.",
+    "note": "Liczy się tylko bitwa rozegrana po rozpoczęciu aktywacji. Statystyki mogą pojawić się z opóźnieniem. Jeśli weryfikacja nic nie znajdzie, odczekaj chwilę i spróbuj ponownie.",
+    "verify": "Zweryfikuj",
+    "verifying": "Weryfikacja…",
+    "expired": "Czas na aktywację minął. Rozpocznij ją od nowa.",
+    "restart": "Zacznij od nowa",
+    "startHint": "Podaj nick z gry i konsolę. Następnie wylosujemy czołg, którym musisz zagrać bitwę w ciągu godziny.",
+    "nickLabel": "Nick w grze (bez końcówki -x / -p)",
+    "start": "Rozpocznij aktywację",
+    "searching": "Szukam gracza…"
+  },
+  "console": {
+    "x": "Xbox",
+    "p": "PlayStation"
+  },
+  "eventCard": {
+    "finished": "Zakończony",
+    "upcoming": "Wkrótce",
+    "running": "Trwa",
+    "closing": "Podliczanie",
+    "requirements": "Wymagania eventu",
+    "tier": "Tier: {tier}",
+    "type": "Typ czołgu: {type}",
+    "players": "Graczy: {count}",
+    "top3": "Najlepsza trójka",
+    "noResults": "Brak wyników.",
+    "yourResult": "Twój wynik"
+  },
+  "eventInfo": {
+    "current": "Aktualny event",
+    "finished": "Event zakończony",
+    "untilStart": "Do startu",
+    "untilEnd": "Do końca",
+    "tallying": "Trwa podliczanie wyników",
+    "none": "Obecnie nie trwa żaden event. Zajrzyj tu później.",
+    "organizer": "Organizator:"
+  },
+  "eventJoin": {
+    "join": "Dołącz do eventu",
+    "joining": "Dołączanie…",
+    "activateLink": "Aktywuj profil"
+  },
+  "createEvent": {
+    "title": "Dodaj wydarzenie",
+    "endBeforeStart": "Data końca musi być późniejsza niż data startu.",
+    "lockedHint": "Typu czołgu i tieru nie da się zmienić po dołączeniu pierwszych graczy."
+  },
+  "leaderboard": {
+    "title": "Tabela wyników",
+    "legend": "Legenda: kolor podkreślenia nicku oznacza konsolę",
+    "empty": "Nikt jeszcze nie dołączył do eventu.",
+    "captionPaged": "{title}, strona {page} z {count}",
+    "captionTop": "Top {limit}",
+    "shown": "Pokazano {limit} z {total} uczestników.",
+    "pages": "Strony tabeli wyników",
+    "range": "Wyniki {from}–{to} z {total}",
+    "prev": "Poprzednia",
+    "next": "Następna"
+  },
+  "myScore": {
+    "loginToSee": "{link}, aby zobaczyć swoje wyniki.",
+    "inactive": "Aktywuj profil, aby brać udział w eventach i zbierać wyniki.",
+    "goActivate": "Przejdź do aktywacji",
+    "notJoined": "Nie dołączyłeś do wydarzenia.",
+    "bestInEvent": "Najlepszy wynik w evencie"
+  },
+  "pagination": {
+    "pages": "Strony",
+    "prev": "Poprzednia",
+    "next": "Następna"
+  },
+  "playerSearch": {
+    "label": "Szukaj gracza",
+    "placeholder": "Wpisz nick (min. 2 znaki)",
+    "searching": "Szukam…",
+    "notFound": "Nie znaleziono takiego gracza.",
+    "shown": "Pokazano {shown} z {total}. Wpisz więcej liter, aby zawęzić."
+  },
+  "topScores": {
+    "title": "Najlepsze wyniki",
+    "pages": "Strony: {caption}"
+  }
+}

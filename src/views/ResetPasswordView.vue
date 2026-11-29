@@ -1,10 +1,12 @@
 <script setup>
 import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import * as authApi from '@/api/auth'
 import FormField from '@/components/FormField.vue'
 
+const { t } = useI18n({ useScope: 'global' })
 const props = defineProps({
   uid: { type: String, required: true },
   token: { type: String, required: true },
@@ -23,7 +25,7 @@ async function submit() {
   error.value = ''
 
   if (password.value !== passwordRepeat.value) {
-    errors.passwordRepeat = 'Hasła nie są takie same.'
+    errors.passwordRepeat = t('common.passwordMismatch')
     return
   }
 
@@ -46,23 +48,25 @@ async function submit() {
 
 <template>
   <section class="card">
-    <h1>Nowe hasło</h1>
+    <h1>{{ $t('reset.title') }}</h1>
 
     <template v-if="done">
-      <p>Hasło zostało zmienione. Możesz się teraz zalogować.</p>
-      <RouterLink class="btn link-btn" :to="{ name: 'login' }">Przejdź do logowania</RouterLink>
+      <p>{{ $t('reset.done') }}</p>
+      <RouterLink class="btn link-btn" :to="{ name: 'login' }">{{
+        $t('reset.goLogin')
+      }}</RouterLink>
     </template>
 
     <form v-else class="stack" @submit.prevent="submit">
       <p v-if="error" class="alert" role="alert">
         {{ error }}
-        <RouterLink :to="{ name: 'forgot-password' }">Poproś o nowy link</RouterLink>
+        <RouterLink :to="{ name: 'forgot-password' }">{{ $t('reset.requestNew') }}</RouterLink>
       </p>
 
       <FormField
         id="password"
         v-model="password"
-        label="Nowe hasło"
+        :label="$t('common.newPassword')"
         type="password"
         autocomplete="new-password"
         :error="errors.password"
@@ -72,7 +76,7 @@ async function submit() {
       <FormField
         id="password-repeat"
         v-model="passwordRepeat"
-        label="Powtórz hasło"
+        :label="$t('common.passwordRepeat')"
         type="password"
         autocomplete="new-password"
         :error="errors.passwordRepeat"
@@ -80,7 +84,7 @@ async function submit() {
       />
 
       <button class="btn" type="submit" :disabled="loading">
-        {{ loading ? 'Zapisywanie…' : 'Ustaw hasło' }}
+        {{ loading ? $t('common.saving') : $t('reset.submit') }}
       </button>
     </form>
   </section>

@@ -78,21 +78,23 @@ onUnmounted(() => clearTimeout(timer))
 <template>
   <form class="search" role="search" @submit.prevent="submit">
     <div class="field">
-      <label for="player-search">Szukaj gracza</label>
+      <label for="player-search">{{ $t('playerSearch.label') }}</label>
       <input
         id="player-search"
         v-model="query"
         type="search"
         autocomplete="off"
-        placeholder="Wpisz nick (min. 2 znaki)"
+        :placeholder="$t('playerSearch.placeholder')"
       />
     </div>
 
     <p v-if="error" class="alert" role="alert">{{ error }}</p>
-    <p v-else-if="loading" class="muted" role="status">Szukam…</p>
+    <p v-else-if="loading" class="muted" role="status">{{ $t('playerSearch.searching') }}</p>
 
     <template v-else-if="searched">
-      <p v-if="results.length === 0" class="muted" role="status">Nie znaleziono takiego gracza.</p>
+      <p v-if="results.length === 0" class="muted" role="status">
+        {{ $t('playerSearch.notFound') }}
+      </p>
 
       <template v-else>
         <ul class="results">
@@ -103,7 +105,7 @@ onUnmounted(() => clearTimeout(timer))
           </li>
         </ul>
         <p v-if="total > results.length" class="muted">
-          Pokazano {{ results.length }} z {{ total }}. Wpisz więcej liter, aby zawęzić.
+          {{ $t('playerSearch.shown', { shown: results.length, total }) }}
         </p>
       </template>
     </template>

@@ -18,8 +18,8 @@ const showActivationBanner = computed(
 
   <div v-if="showActivationBanner" class="banner">
     <div class="container">
-      Twój profil nie jest jeszcze aktywny, więc nie możesz dołączać do eventów.
-      <RouterLink :to="{ name: 'activate' }">Aktywuj konto</RouterLink>
+      {{ $t('banner.inactive') }}
+      <RouterLink :to="{ name: 'activate' }">{{ $t('common.activateAccount') }}</RouterLink>
     </div>
   </div>
 

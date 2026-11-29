@@ -35,7 +35,7 @@ defineProps({
       </div>
     </li>
   </ol>
-  <p v-else class="muted empty">Brak</p>
+  <p v-else class="muted empty">{{ $t('common.none') }}</p>
 </template>
 
 <style scoped>

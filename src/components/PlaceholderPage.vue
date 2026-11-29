@@ -8,7 +8,7 @@ defineProps({
 <template>
   <section class="placeholder">
     <h1>{{ title }}</h1>
-    <p class="badge-wip">W przygotowaniu</p>
+    <p class="badge-wip">{{ $t('common.wip') }}</p>
     <p v-if="description">{{ description }}</p>
   </section>
 </template>

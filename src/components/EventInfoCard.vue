@@ -1,14 +1,17 @@
 <script setup>
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import { useNow } from '@/composables/useNow'
 import { formatDateTime, formatDuration, formatTankType, formatTier } from '@/utils/format'
 import PlayerName from '@/components/PlayerName.vue'
 
+const { t } = useI18n({ useScope: 'global' })
 const props = defineProps({
   /** @type {import('vue').PropType<import('@/api/events').Event|null>} */
   event: { type: Object, default: null },
-  heading: { type: String, default: 'Aktualny event' },
+  /** Domyślnie: „Aktualny event” (z tłumaczeń). */
+  heading: { type: String, default: '' },
 })
 
 const now = useNow(1000)
@@ -20,31 +23,45 @@ const phase = computed(() => {
   if (props.event.is_finished) {
     return {
       state: 'finished',
-      label: 'Event zakończony',
+      label: t('eventInfo.finished'),
       value: formatDateTime(props.event.end_date),
     }
   }
 
   if (now.value < start) {
-    return { state: 'upcoming', label: 'Do startu', value: formatDuration(start - now.value) }
+    return {
+      state: 'upcoming',
+      label: t('eventInfo.untilStart'),
+      value: formatDuration(start - now.value),
+    }
   }
   if (now.value < end) {
-    return { state: 'running', label: 'Do końca', value: formatDuration(end - now.value) }
+    return {
+      state: 'running',
+      label: t('eventInfo.untilEnd'),
+      value: formatDuration(end - now.value),
+    }
   }
-  return { state: 'ended', label: 'Event zakończony', value: 'Trwa podliczanie wyników' }
+  return {
+    state: 'ended',
+    label: t('eventInfo.finished'),
+    value: t('eventInfo.tallying'),
+  }
 })
 </script>
 
 <template>
   <section class="panel">
-    <h2>{{ heading }}</h2>
+    <h2>{{ heading || $t('eventInfo.current') }}</h2>
 
     <template v-if="event">
       <h3 class="title">{{ event.title }}</h3>
 
-      <ul class="chips" aria-label="Wymagania eventu">
-        <li class="chip">Tier: {{ formatTier(event.tank_tier) }}</li>
-        <li class="chip">Typ czołgu: {{ formatTankType(event.tank_type).toLowerCase() }}</li>
+      <ul class="chips" :aria-label="$t('eventCard.requirements')">
+        <li class="chip">{{ $t('eventCard.tier', { tier: formatTier(event.tank_tier) }) }}</li>
+        <li class="chip">
+          {{ $t('eventCard.type', { type: formatTankType(event.tank_type).toLowerCase() }) }}
+        </li>
       </ul>
 
       <p v-if="event.description" class="description">{{ event.description }}</p>
@@ -55,7 +72,7 @@ const phase = computed(() => {
           <dd>{{ formatDateTime(event.start_date) }}</dd>
         </div>
         <div>
-          <dt>Koniec</dt>
+          <dt>{{ $t('common.end') }}</dt>
           <dd>{{ formatDateTime(event.end_date) }}</dd>
         </div>
       </dl>
@@ -70,12 +87,13 @@ const phase = computed(() => {
       </div>
 
       <p class="muted author">
-        Organizator: <PlayerName :nickname="event.author" :console-type="event.author_console" />
+        {{ $t('eventInfo.organizer') }}
+        <PlayerName :nickname="event.author" :console-type="event.author_console" />
       </p>
     </template>
 
     <template v-else>
-      <p class="muted">Obecnie nie trwa żaden event. Zajrzyj tu później.</p>
+      <p class="muted">{{ $t('eventInfo.none') }}</p>
       <slot name="empty" />
     </template>
   </section>

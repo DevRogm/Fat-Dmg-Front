@@ -53,19 +53,28 @@ async function join() {
         :disabled="joining"
         @click="join"
       >
-        {{ joining ? 'Dołączanie…' : 'Dołącz do eventu' }}
+        {{ joining ? $t('eventJoin.joining') : $t('eventJoin.join') }}
       </button>
 
-      <p v-else-if="auth.isAuthenticated" class="muted">
-        <RouterLink :to="{ name: 'activate' }">Aktywuj profil</RouterLink>, aby dołączyć.
-      </p>
+      <i18n-t
+        v-else-if="auth.isAuthenticated"
+        keypath="common.toJoin"
+        scope="global"
+        tag="p"
+        class="muted"
+      >
+        <template #link>
+          <RouterLink :to="{ name: 'activate' }">{{ $t('eventJoin.activateLink') }}</RouterLink>
+        </template>
+      </i18n-t>
 
-      <p v-else class="muted">
-        <RouterLink :to="{ name: 'login', query: { redirect: route.fullPath } }">
-          Zaloguj się
-        </RouterLink>
-        , aby dołączyć.
-      </p>
+      <i18n-t v-else keypath="common.toJoin" scope="global" tag="p" class="muted">
+        <template #link>
+          <RouterLink :to="{ name: 'login', query: { redirect: route.fullPath } }">
+            {{ $t('common.logIn') }}
+          </RouterLink>
+        </template>
+      </i18n-t>
     </template>
 
     <p v-if="error" class="alert" role="alert">{{ error }}</p>

@@ -79,52 +79,62 @@ const loginLink = computed(() => ({ name: 'login', query: { redirect: route.full
 
 <template>
   <div class="detail">
-    <RouterLink class="back" :to="{ name: 'events' }">← Wszystkie wydarzenia</RouterLink>
+    <RouterLink class="back" :to="{ name: 'events' }">{{ $t('eventDetail.back') }}</RouterLink>
 
-    <p v-if="loading && !event" class="muted">Ładowanie…</p>
+    <p v-if="loading && !event" class="muted">{{ $t('common.loading') }}</p>
 
     <section v-else-if="notFound" class="panel">
-      <h1>Nie znaleziono wydarzenia</h1>
-      <p class="muted">Takie wydarzenie nie istnieje albo zostało usunięte.</p>
+      <h1>{{ $t('eventDetail.notFoundTitle') }}</h1>
+      <p class="muted">{{ $t('eventDetail.notFoundText') }}</p>
     </section>
 
     <p v-else-if="error && !event" class="alert" role="alert">
-      Nie udało się pobrać wydarzenia: {{ error }}
+      {{ $t('eventDetail.loadFailed', { error }) }}
       <button class="btn btn-secondary btn-small" type="button" @click="load()">
-        Spróbuj ponownie
+        {{ $t('common.retry') }}
       </button>
     </p>
 
     <div v-else-if="event" class="layout">
       <div class="side">
-        <EventInfoCard :event="event" heading="Wydarzenie">
+        <EventInfoCard :event="event" :heading="$t('eventDetail.heading')">
           <template #footer>
             <EventJoin :event="event" :participating="!!mine" @joined="load({ silent: true })" />
           </template>
         </EventInfoCard>
 
         <section class="panel">
-          <h2>Twój wynik</h2>
+          <h2>{{ $t('eventDetail.yourResult') }}</h2>
 
-          <p v-if="!auth.isAuthenticated" class="muted">
-            <RouterLink :to="loginLink">Zaloguj się</RouterLink>, aby zobaczyć swój wynik.
-          </p>
+          <i18n-t
+            v-if="!auth.isAuthenticated"
+            keypath="eventDetail.loginToSee"
+            scope="global"
+            tag="p"
+            class="muted"
+          >
+            <template #link>
+              <RouterLink :to="loginLink">{{ $t('common.logIn') }}</RouterLink>
+            </template>
+          </i18n-t>
 
           <p v-else-if="!mine" class="muted">
             {{
               event.is_finished
-                ? 'Nie brałeś udziału w tym evencie.'
-                : 'Nie bierzesz jeszcze udziału w tym evencie.'
+                ? $t('eventDetail.notParticipatedFinished')
+                : $t('eventDetail.notParticipatedRunning')
             }}
           </p>
 
           <div v-else class="mine">
             <p class="position">
-              Miejsce <strong>{{ mine.place ? `#${mine.place}` : '—' }}</strong>
-              <span v-if="mine.place" class="muted"> z {{ event.participants_count }}</span>
+              {{ $t('common.place') }} <strong>{{ mine.place ? `#${mine.place}` : '—' }}</strong>
+              <span v-if="mine.place" class="muted">
+                {{ $t('common.ofTotal', { total: event.participants_count }) }}
+              </span>
             </p>
             <p class="best">
-              <span class="muted">Najlepszy wynik</span>
+              <span class="muted">{{ $t('common.bestResult') }}</span>
               <strong>{{ formatNumber(mine.best_damage) }}</strong>
             </p>
             <TankBadge v-if="mine.best_tank" :tank="mine.best_tank" />
@@ -141,7 +151,7 @@ const loginLink = computed(() => ({ name: 'login', query: { redirect: route.full
           :rows="leaderboard"
           :highlight-profile-id="myProfileId"
           :page-size="20"
-          title="Pełna tabela wyników"
+          :title="$t('eventDetail.fullTable')"
         />
       </div>
     </div>

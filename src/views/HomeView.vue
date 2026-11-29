@@ -85,13 +85,13 @@ const myPosition = computed(() =>
 </script>
 
 <template>
-  <div v-if="loading" class="muted">Ładowanie…</div>
+  <div v-if="loading" class="muted">{{ $t('common.loading') }}</div>
 
   <template v-else>
     <p v-if="loadError" class="alert" role="alert">
-      Nie udało się pobrać danych: {{ loadError }}
+      {{ $t('home.loadFailed', { error: loadError }) }}
       <button class="btn btn-secondary btn-small" type="button" @click="reload">
-        Spróbuj ponownie
+        {{ $t('common.retry') }}
       </button>
     </p>
 
@@ -100,7 +100,7 @@ const myPosition = computed(() =>
         <EventInfoCard :event="event">
           <template #empty>
             <p>
-              <RouterLink :to="{ name: 'events' }">Zobacz poprzednie wydarzenia →</RouterLink>
+              <RouterLink :to="{ name: 'events' }">{{ $t('home.seePrevious') }}</RouterLink>
             </p>
           </template>
           <template #footer>
@@ -120,17 +120,17 @@ const myPosition = computed(() =>
       <!-- Tabela, wynik i bitwy mają sens tylko wtedy, gdy trwa event -->
       <template v-if="event">
         <div class="area-board">
-          <LeaderboardTable :rows="leaderboard" :highlight-profile-id="myProfileId" :page-size="10" pad-rows />
+          <LeaderboardTable :rows="leaderboard" :highlight-profile-id="myProfileId" :page-size="12" pad-rows />
         </div>
 
         <div class="area-battles side">
           <section v-if="status === 'active'" class="panel">
-            <h2>Twoje ostatnie bitwy</h2>
+            <h2>{{ $t('home.myBattles') }}</h2>
             <BattleList :battles="battles.mine" />
           </section>
 
           <section class="panel">
-            <h2>Ostatnie bitwy innych graczy</h2>
+            <h2>{{ $t('home.othersBattles') }}</h2>
             <BattleList :battles="battles.others" show-nickname />
           </section>
         </div>

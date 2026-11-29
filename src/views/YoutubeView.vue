@@ -36,16 +36,16 @@ onMounted(() => load(1))
 
 <template>
   <section class="youtube container">
-    <h1>Kanał YT</h1>
+    <h1>{{ $t('youtube.title') }}</h1>
 
     <p v-if="error" class="alert" role="alert">
       {{ error }}
       <button class="btn btn-secondary btn-small" type="button" @click="load()">
-        Spróbuj ponownie
+        {{ $t('common.retry') }}
       </button>
     </p>
-    <p v-else-if="loading && videos.length === 0" class="muted">Ładowanie…</p>
-    <p v-else-if="videos.length === 0" class="muted">Na razie brak filmów.</p>
+    <p v-else-if="loading && videos.length === 0" class="muted">{{ $t('common.loading') }}</p>
+    <p v-else-if="videos.length === 0" class="muted">{{ $t('youtube.empty') }}</p>
 
     <template v-else>
       <div class="grid">
@@ -55,14 +55,14 @@ onMounted(() => load(1))
             :href="video.url"
             target="_blank"
             rel="noopener noreferrer"
-            :aria-label="`Obejrzyj na YouTube: ${video.title || 'film'}`"
+            :aria-label="$t('youtube.watch', { title: video.title || $t('youtube.video') })"
           >
             <img :src="video.thumbnail" :alt="video.title" loading="lazy" />
             <span class="play" aria-hidden="true">▶</span>
           </a>
           <h2>
             <a :href="video.url" target="_blank" rel="noopener noreferrer">
-              {{ video.title || 'Film z YouTube' }}
+              {{ video.title || $t('youtube.videoFallback') }}
             </a>
           </h2>
           <p class="muted meta">
@@ -77,9 +77,9 @@ onMounted(() => load(1))
         :page="page"
         :page-count="pageCount"
         :disabled="loading"
-        label="Strony filmów"
-        prev-label="Nowsze"
-        next-label="Starsze"
+        :label="$t('youtube.pages')"
+        :prev-label="$t('common.newer')"
+        :next-label="$t('common.older')"
         @change="load"
       />
     </template>

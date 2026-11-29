@@ -1,9 +1,11 @@
 <script setup>
 import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import * as reportsApi from '@/api/reports'
 import FormField from '@/components/FormField.vue'
 
+const { t } = useI18n({ useScope: 'global' })
 const title = ref('')
 const description = ref('')
 /** @type {import('vue').Ref<File|null>} */
@@ -27,12 +29,12 @@ function onFileChange(event) {
   const file = event.target.files?.[0] ?? null
 
   if (file && !reportsApi.REPORT_IMAGE_TYPES.includes(file.type)) {
-    errors.image = 'Dozwolone formaty: JPEG, PNG, WebP, GIF.'
+    errors.image = t('reports.badFormat')
     clearFile()
     return
   }
   if (file && file.size > reportsApi.MAX_REPORT_IMAGE_BYTES) {
-    errors.image = 'Zdjęcie może mieć maksymalnie 5 MB.'
+    errors.image = t('reports.tooBig')
     clearFile()
     return
   }
@@ -72,26 +74,26 @@ async function submit() {
 
 <template>
   <section class="reports container">
-    <h1>Zgłoszenia</h1>
+    <h1>{{ $t('reports.title') }}</h1>
     <p class="muted">
-      Znalazłeś błąd w aplikacji albo masz uwagę? Opisz problem, a jeśli możesz, dołącz zrzut ekranu.
+      {{ $t('reports.intro') }}
     </p>
 
     <form class="panel stack" @submit.prevent="submit">
       <p v-if="error" class="alert" role="alert">{{ error }}</p>
-      <p v-if="sent" class="success" role="status">Dziękujemy! Zgłoszenie zostało wysłane.</p>
+      <p v-if="sent" class="success" role="status">{{ $t('reports.thanks') }}</p>
 
       <FormField
         id="report-title"
         v-model="title"
-        label="Tytuł"
+        :label="$t('common.title')"
         maxlength="200"
         :error="errors.title"
         required
       />
 
       <div class="field">
-        <label for="report-description">Opis</label>
+        <label for="report-description">{{ $t('common.description') }}</label>
         <textarea
           id="report-description"
           v-model="description"
@@ -104,7 +106,7 @@ async function submit() {
       </div>
 
       <div class="field">
-        <label for="report-image">Zdjęcie (opcjonalnie, do 5 MB)</label>
+        <label for="report-image">{{ $t('reports.image') }}</label>
         <input
           id="report-image"
           ref="fileInput"
@@ -117,7 +119,7 @@ async function submit() {
       </div>
 
       <button class="btn" type="submit" :disabled="loading">
-        {{ loading ? 'Wysyłanie…' : 'Wyślij zgłoszenie' }}
+        {{ loading ? $t('common.sending') : $t('reports.submit') }}
       </button>
     </form>
   </section>

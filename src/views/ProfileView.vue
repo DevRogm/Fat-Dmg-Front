@@ -69,14 +69,14 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, { immedia
 
 <template>
   <div class="profile">
-    <h1>Profil</h1>
+    <h1>{{ $t('profile.title') }}</h1>
 
-    <p v-if="loadingProfile" class="muted">Ładowanie…</p>
+    <p v-if="loadingProfile" class="muted">{{ $t('common.loading') }}</p>
 
     <p v-else-if="profileError" class="alert" role="alert">
-      Nie udało się pobrać profilu: {{ profileError }}
+      {{ $t('profile.loadFailed', { error: profileError }) }}
       <button class="btn btn-secondary btn-small" type="button" @click="loadProfile">
-        Spróbuj ponownie
+        {{ $t('common.retry') }}
       </button>
     </p>
 
@@ -84,18 +84,18 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, { immedia
       <section class="panel summary">
         <dl class="details">
           <div>
-            <dt>Nick</dt>
+            <dt>{{ $t('profile.nick') }}</dt>
             <dd><PlayerName :nickname="profile.nickname" :console-type="profile.console" /></dd>
           </div>
           <div>
-            <dt>Konsola</dt>
+            <dt>{{ $t('common.console') }}</dt>
             <dd>{{ formatConsole(profile.console) }}</dd>
           </div>
           <div>
-            <dt>Status</dt>
+            <dt>{{ $t('common.status') }}</dt>
             <dd>
               <span class="status" :class="profile.is_active ? 'status-ok' : 'status-off'">
-                {{ profile.is_active ? 'Aktywny' : 'Nieaktywny' }}
+                {{ profile.is_active ? $t('profile.active') : $t('profile.inactive') }}
               </span>
             </dd>
           </div>
@@ -111,26 +111,26 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, { immedia
         </dl>
 
         <p v-if="!profile.is_active" class="inactive">
-          Profil nie jest aktywny, więc nie możesz dołączać do eventów.
-          <RouterLink :to="{ name: 'activate' }">Aktywuj konto</RouterLink>
+          {{ $t('profile.inactiveNote') }}
+          <RouterLink :to="{ name: 'activate' }">{{ $t('common.activateAccount') }}</RouterLink>
         </p>
       </section>
 
       <section v-if="profile.is_active" class="panel">
-        <h2>Ostatnie bitwy (max. 100)</h2>
-        <p v-if="loadingBattles" class="muted">Ładowanie…</p>
+        <h2>{{ $t('profile.recent') }}</h2>
+        <p v-if="loadingBattles" class="muted">{{ $t('common.loading') }}</p>
         <p v-else-if="battlesError" class="alert" role="alert">
-          Nie udało się pobrać bitew: {{ battlesError }}
+          {{ $t('profile.battlesFailed', { error: battlesError }) }}
           <button class="btn btn-secondary btn-small" type="button" @click="loadScores">
-            Spróbuj ponownie
+            {{ $t('common.retry') }}
           </button>
         </p>
-        <p v-else-if="recentBattles.length === 0" class="muted">Brak zapisanych bitew.</p>
+        <p v-else-if="recentBattles.length === 0" class="muted">{{ $t('profile.noBattles') }}</p>
         <TopScoresTable
           v-else
           :scores="recentBattles"
           :ranked="false"
-          caption="Ostatnie bitwy"
+          :caption="$t('profile.recentCaption')"
         />
       </section>
     </template>

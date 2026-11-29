@@ -8,7 +8,8 @@ const props = defineProps({
   /** @type {import('vue').PropType<import('@/api/profiles').ProfileScore[]>} */
   scores: { type: Array, default: () => [] },
   perPage: { type: Number, default: 10 },
-  caption: { type: String, default: 'Najlepsze wyniki' },
+  /** Domyślnie: „Najlepsze wyniki” (z tłumaczeń). */
+  caption: { type: String, default: '' },
   /** Kolumna z numerem pozycji (ranking). Dla listy chronologicznej wyłącz. */
   ranked: { type: Boolean, default: true },
 })
@@ -22,16 +23,16 @@ const pager = usePagination(() => props.scores, props.perPage)
       <table class="table">
         <caption class="sr-only">
           {{
-            caption
+            caption || $t('topScores.title')
           }}
         </caption>
         <thead>
           <tr>
             <th v-if="ranked" scope="col" class="num">#</th>
             <th scope="col" class="num">Damage</th>
-            <th scope="col">Czołg</th>
+            <th scope="col">{{ $t('common.tank') }}</th>
             <th scope="col">Event</th>
-            <th scope="col">Data</th>
+            <th scope="col">{{ $t('common.date') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -51,7 +52,7 @@ const pager = usePagination(() => props.scores, props.perPage)
     <PaginationBar
       :page="pager.page.value"
       :page-count="pager.pageCount.value"
-      :label="`Strony: ${caption}`"
+      :label="$t('topScores.pages', { caption: caption || $t('topScores.title') })"
       @change="pager.page.value = $event"
     />
   </div>

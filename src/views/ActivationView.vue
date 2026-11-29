@@ -94,41 +94,48 @@ function restart() {
 
 <template>
   <section class="card wide">
-    <h1>Aktywacja konta</h1>
+    <h1>{{ $t('activation.title') }}</h1>
 
-    <p v-if="loading" class="muted">Ładowanie…</p>
+    <p v-if="loading" class="muted">{{ $t('common.loading') }}</p>
 
     <!-- Profil aktywny -->
     <div v-else-if="auth.isActive" class="stack">
-      <p v-if="justActivated" class="success" role="status">
-        Gotowe! Profil
-        <strong
-          ><PlayerName :nickname="auth.profile?.nickname" :console-type="auth.profile?.console"
-        /></strong>
-        został aktywowany.
-      </p>
-      <p v-else>
-        Twój profil
-        <strong
-          ><PlayerName :nickname="auth.profile?.nickname" :console-type="auth.profile?.console"
-        /></strong>
-        jest już aktywny.
-      </p>
-      <RouterLink class="btn link-btn" :to="{ name: 'home' }">Przejdź do eventu</RouterLink>
+      <i18n-t
+        v-if="justActivated"
+        keypath="activation.justDone" scope="global"
+        tag="p"
+        class="success"
+        role="status"
+      >
+        <template #nick>
+          <strong
+            ><PlayerName :nickname="auth.profile?.nickname" :console-type="auth.profile?.console"
+          /></strong>
+        </template>
+      </i18n-t>
+      <i18n-t v-else keypath="activation.alreadyActive" scope="global" tag="p">
+        <template #nick>
+          <strong
+            ><PlayerName :nickname="auth.profile?.nickname" :console-type="auth.profile?.console"
+          /></strong>
+        </template>
+      </i18n-t>
+      <RouterLink class="btn link-btn" :to="{ name: 'home' }">{{ $t('activation.goEvent') }}</RouterLink>
     </div>
 
     <!-- Aktywacja w toku -->
     <div v-else-if="challenge && !expired" class="stack">
-      <p>
-        Żeby potwierdzić, że to Twoje konto<template v-if="startedFor">
-          (<PlayerName :nickname="startedFor.nickname" :console-type="startedFor.console" />)</template
-        >, zagraj bitwę wylosowanym czołgiem.
-      </p>
+      <i18n-t v-if="startedFor" keypath="activation.confirmWithNick" scope="global" tag="p">
+        <template #nick>
+          <PlayerName :nickname="startedFor.nickname" :console-type="startedFor.console" />
+        </template>
+      </i18n-t>
+      <p v-else>{{ $t('activation.confirm') }}</p>
 
       <div class="tank-card">
         <img v-if="challenge.tank?.img" :src="challenge.tank.img" alt="" class="tank-photo" />
         <div>
-          <strong class="tank-title">{{ challenge.tank?.name ?? 'Nieznany czołg' }}</strong>
+          <strong class="tank-title">{{ challenge.tank?.name ?? $t('activation.unknownTank') }}</strong>
           <div v-if="challenge.tank" class="muted">
             Tier {{ formatTier(challenge.tank.tier) }} · {{ formatNation(challenge.tank.nation) }} ·
             {{ formatTankType(challenge.tank.tank_type) }}
@@ -137,37 +144,35 @@ function restart() {
       </div>
 
       <div class="countdown" role="timer">
-        <span class="muted">Pozostały czas</span>
+        <span class="muted">{{ $t('activation.remaining') }}</span>
         <strong>{{ formatDuration(remaining) }}</strong>
       </div>
 
       <ol class="steps">
-        <li>Uruchom grę i rozegraj co najmniej jedną bitwę tym czołgiem.</li>
-        <li>Wróć tutaj i kliknij „Zweryfikuj”.</li>
+        <li>{{ $t('activation.step1') }}</li>
+        <li>{{ $t('activation.step2') }}</li>
       </ol>
       <p class="muted">
-        Liczy się tylko bitwa rozegrana po rozpoczęciu aktywacji. Statystyki mogą pojawić się z
-        opóźnieniem. Jeśli weryfikacja nic nie znajdzie, odczekaj chwilę i spróbuj ponownie.
+        {{ $t('activation.note') }}
       </p>
 
       <p v-if="verifyError" class="alert" role="alert">{{ verifyError }}</p>
 
       <button class="btn" type="button" :disabled="verifying" @click="verify">
-        {{ verifying ? 'Weryfikacja…' : 'Zweryfikuj' }}
+        {{ verifying ? $t('activation.verifying') : $t('activation.verify') }}
       </button>
     </div>
 
     <!-- Czas minął -->
     <div v-else-if="challenge && expired" class="stack">
-      <p class="alert" role="alert">Czas na aktywację minął. Rozpocznij ją od nowa.</p>
-      <button class="btn" type="button" @click="restart">Zacznij od nowa</button>
+      <p class="alert" role="alert">{{ $t('activation.expired') }}</p>
+      <button class="btn" type="button" @click="restart">{{ $t('activation.restart') }}</button>
     </div>
 
     <!-- Formularz startu -->
     <form v-else class="stack" @submit.prevent="start">
       <p class="muted">
-        Podaj nick z gry i konsolę. Następnie wylosujemy czołg, którym musisz zagrać bitwę w ciągu
-        godziny.
+        {{ $t('activation.startHint') }}
       </p>
 
       <p v-if="loadError" class="alert" role="alert">{{ loadError }}</p>
@@ -176,7 +181,7 @@ function restart() {
       <FormField
         id="nickname"
         v-model="nickname"
-        label="Nick w grze (bez końcówki -x / -p)"
+        :label="$t('activation.nickLabel')"
         maxlength="64"
         autocomplete="off"
         :error="errors.nickname"
@@ -184,14 +189,14 @@ function restart() {
       />
 
       <fieldset class="console-field">
-        <legend>Konsola</legend>
+        <legend>{{ $t('common.console') }}</legend>
         <label><input v-model="consoleType" type="radio" value="x" /> Xbox</label>
         <label><input v-model="consoleType" type="radio" value="p" /> PlayStation</label>
         <p v-if="errors.console" class="field-error">{{ errors.console }}</p>
       </fieldset>
 
       <button class="btn" type="submit" :disabled="starting">
-        {{ starting ? 'Szukam gracza…' : 'Rozpocznij aktywację' }}
+        {{ starting ? $t('activation.searching') : $t('activation.start') }}
       </button>
     </form>
   </section>

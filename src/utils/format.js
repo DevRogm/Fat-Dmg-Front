@@ -1,48 +1,66 @@
-const dateTimeFormat = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium', timeStyle: 'short' })
-const numberFormat = new Intl.NumberFormat('pl-PL')
+import i18n from '@/i18n'
+
+const { t, locale } = i18n.global
+
+// Kody Intl dla języków aplikacji.
+const INTL_LOCALES = { pl: 'pl-PL', en: 'en-GB' }
+const intlLocale = () => INTL_LOCALES[locale.value] ?? 'pl-PL'
+
+const dateTimeFormats = {}
+const numberFormats = {}
+
+const dateTimeFormat = () =>
+  (dateTimeFormats[intlLocale()] ??= new Intl.DateTimeFormat(intlLocale(), {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }))
+const numberFormat = () => (numberFormats[intlLocale()] ??= new Intl.NumberFormat(intlLocale()))
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
 
-const TANK_TYPES = {
-  heavyTank: 'Ciężki',
-  mediumTank: 'Średni',
-  lightTank: 'Lekki',
-  'AT-SPG': 'Niszczyciel czołgów',
-  SPG: 'Artyleria',
-  unknown: 'Nieznany',
+// wartość z API -> klucz tłumaczenia (tankType.<klucz>)
+const TANK_TYPE_KEYS = {
+  heavyTank: 'heavy',
+  mediumTank: 'medium',
+  lightTank: 'light',
+  'AT-SPG': 'atSpg',
+  SPG: 'spg',
+  unknown: 'unknown',
 }
 
-const NATIONS = {
-  usa: 'USA',
-  ussr: 'ZSRR',
-  germany: 'Niemcy',
-  uk: 'Wielka Brytania',
-  france: 'Francja',
-  china: 'Chiny',
-  japan: 'Japonia',
-  czech: 'Czechosłowacja',
-  sweden: 'Szwecja',
-  poland: 'Polska',
-  italy: 'Włochy',
-  switzerland: 'Szwajcaria',
-  merc: 'Najemnicy',
-  unknown: 'Nieznany',
-}
+// nation.<kod> – kody znane z API
+const NATIONS = new Set([
+  'usa',
+  'ussr',
+  'germany',
+  'uk',
+  'france',
+  'china',
+  'japan',
+  'czech',
+  'sweden',
+  'poland',
+  'italy',
+  'switzerland',
+  'merc',
+  'unknown',
+])
 
 /** @param {string|null|undefined} iso */
-export const formatDateTime = (iso) => (iso ? dateTimeFormat.format(new Date(iso)) : '—')
+export const formatDateTime = (iso) => (iso ? dateTimeFormat().format(new Date(iso)) : '—')
 
 /** @param {number|null|undefined} value */
-export const formatNumber = (value) => (value == null ? '—' : numberFormat.format(value))
+export const formatNumber = (value) => (value == null ? '—' : numberFormat().format(value))
 
 /** 1..10 -> I..X */
 export const formatTier = (tier) => ROMAN[tier - 1] ?? String(tier)
 
-export const formatConsole = (code) => ({ x: 'Xbox', p: 'PlayStation' })[code] ?? '—'
+export const formatConsole = (code) => (code === 'x' || code === 'p' ? t(`console.${code}`) : '—')
 
-export const formatNation = (nation) => NATIONS[nation] ?? nation
+export const formatNation = (nation) => (NATIONS.has(nation) ? t(`nation.${nation}`) : nation)
 
-export const formatTankType = (type) => TANK_TYPES[type] ?? type
+export const formatTankType = (type) =>
+  type in TANK_TYPE_KEYS ? t(`tankType.${TANK_TYPE_KEYS[type]}`) : type
 
 /** Milisekundy -> "2 d 03:04:05" albo "03:04:05" */
 export function formatDuration(ms) {
@@ -52,12 +70,17 @@ export function formatDuration(ms) {
   const minutes = Math.floor((total % 3600) / 60)
   const seconds = total % 60
   const hms = [hours, minutes, seconds].map((n) => String(n).padStart(2, '0')).join(':')
-  return days > 0 ? `${days} d ${hms}` : hms
+  return days > 0 ? `${days} ${t('format.daysShort')} ${hms}` : hms
 }
 
-/** Opcje do filtrów i formularzy (bez "unknown"). */
-export const TANK_TYPE_OPTIONS = Object.entries(TANK_TYPES)
-  .filter(([value]) => value !== 'unknown')
-  .map(([value, label]) => ({ value, label }))
+/** Opcje do filtrów i formularzy (bez "unknown"). `label` jest getterem, więc zmienia się wraz z językiem. */
+export const TANK_TYPE_OPTIONS = Object.keys(TANK_TYPE_KEYS)
+  .filter((value) => value !== 'unknown')
+  .map((value) => ({
+    value,
+    get label() {
+      return formatTankType(value)
+    },
+  }))
 
 export const TIER_OPTIONS = ROMAN.map((label, index) => ({ value: index + 1, label }))

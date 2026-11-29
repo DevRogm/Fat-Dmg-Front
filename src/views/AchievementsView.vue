@@ -5,5 +5,5 @@ import PlaceholderPage from '@/components/PlaceholderPage.vue'
 </script>
 
 <template>
-  <PlaceholderPage title="Osiągnięcia" />
+  <PlaceholderPage :title="$t('achievements.title')" />
 </template>

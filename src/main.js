@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import './assets/main.css'
 
 import App from './App.vue'
+import i18n from './i18n'
 import router from './router'
 import { setAuthLostHandler } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
@@ -14,6 +15,7 @@ const MOUNT_TIMEOUT_MS = 3000
 const app = createApp(App)
 
 app.use(createPinia())
+app.use(i18n)
 app.use(router)
 
 // Gdy nie da się odświeżyć sesji: wyloguj i, jeśli trzeba, przekieruj na logowanie.

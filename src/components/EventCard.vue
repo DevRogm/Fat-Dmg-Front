@@ -1,11 +1,13 @@
 <script setup>
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import PlayerLink from '@/components/PlayerLink.vue'
 import TankBadge from '@/components/TankBadge.vue'
 import { formatDateTime, formatNumber, formatTankType, formatTier } from '@/utils/format'
 
+const { t } = useI18n({ useScope: 'global' })
 const props = defineProps({
   /** @type {import('vue').PropType<import('@/api/events').Event>} */
   event: { type: Object, required: true },
@@ -15,10 +17,11 @@ const props = defineProps({
 
 const status = computed(() => {
   const { is_finished: finished, start_date: start, end_date: end } = props.event
-  if (finished) return { key: 'finished', label: 'Zakończony' }
-  if (props.now < new Date(start).getTime()) return { key: 'upcoming', label: 'Wkrótce' }
-  if (props.now < new Date(end).getTime()) return { key: 'running', label: 'Trwa' }
-  return { key: 'closing', label: 'Podliczanie' }
+  if (finished) return { key: 'finished', label: t('eventCard.finished') }
+  if (props.now < new Date(start).getTime())
+    return { key: 'upcoming', label: t('eventCard.upcoming') }
+  if (props.now < new Date(end).getTime()) return { key: 'running', label: t('eventCard.running') }
+  return { key: 'closing', label: t('eventCard.closing') }
 })
 
 const top = computed(() => props.event.top3 ?? [])
@@ -39,19 +42,23 @@ const mineInTop = computed(
       <span class="status" :data-status="status.key">{{ status.label }}</span>
     </header>
 
-    <ul class="chips" aria-label="Wymagania eventu">
-      <li class="chip">Tier: {{ formatTier(event.tank_tier) }}</li>
-      <li class="chip">Typ czołgu: {{ formatTankType(event.tank_type).toLowerCase() }}</li>
+    <ul class="chips" :aria-label="$t('eventCard.requirements')">
+      <li class="chip">{{ $t('eventCard.tier', { tier: formatTier(event.tank_tier) }) }}</li>
+      <li class="chip">
+        {{ $t('eventCard.type', { type: formatTankType(event.tank_type).toLowerCase() }) }}
+      </li>
     </ul>
 
     <p class="meta muted">
       <span class="dates">
         {{ formatDateTime(event.start_date) }} – {{ formatDateTime(event.end_date) }}
       </span>
-      <span class="players">Graczy: {{ event.participants_count ?? 0 }}</span>
+      <span class="players">
+        {{ $t('eventCard.players', { count: event.participants_count ?? 0 }) }}
+      </span>
     </p>
 
-    <ol v-if="top.length" class="rows" aria-label="Najlepsza trójka">
+    <ol v-if="top.length" class="rows" :aria-label="$t('eventCard.top3')">
       <li
         v-for="row in top"
         :key="row.profile_id"
@@ -72,11 +79,11 @@ const mineInTop = computed(
         <span class="damage">{{ formatNumber(row.best_damage) }}</span>
       </li>
     </ol>
-    <p v-else class="muted empty">Brak wyników.</p>
+    <p v-else class="muted empty">{{ $t('eventCard.noResults') }}</p>
 
     <template v-if="mine && !mineInTop">
       <p class="gap" aria-hidden="true">⋯</p>
-      <ol class="rows" aria-label="Twój wynik">
+      <ol class="rows" :aria-label="$t('eventCard.yourResult')">
         <li class="row me">
           <span class="place">{{ mine.place ?? '—' }}</span>
           <span class="who">

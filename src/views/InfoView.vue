@@ -4,11 +4,8 @@ import PlaceholderPage from '@/components/PlaceholderPage.vue'
 
 <template>
   <PlaceholderPage
-    title="Informacje"
-    description="Wiadomości ze świata czołgów oraz ogłoszenia dotyczące FatDmg."
-    :planned="[
-      'Newsy ze świata World of Tanks Console.',
-      'Ogłoszenia o nowych eventach, zmianach zasad i działaniu serwisu.',
-    ]"
+    :title="$t('info.title')"
+    :description="$t('info.description')"
+    :planned="[$t('info.planned1'), $t('info.planned2')]"
   />
 </template>

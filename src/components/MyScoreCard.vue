@@ -17,28 +17,41 @@ defineProps({
 
 <template>
   <section class="panel">
-    <h2>Twój wynik</h2>
+    <h2>{{ $t('eventDetail.yourResult') }}</h2>
 
-    <p v-if="status === 'guest'" class="muted">
-      <RouterLink :to="{ name: 'login' }">Zaloguj się</RouterLink>, aby zobaczyć swoje wyniki.
-    </p>
+    <i18n-t
+      v-if="status === 'guest'"
+      keypath="myScore.loginToSee"
+      scope="global"
+      tag="p"
+      class="muted"
+    >
+      <template #link>
+        <RouterLink :to="{ name: 'login' }">{{ $t('common.logIn') }}</RouterLink>
+      </template>
+    </i18n-t>
 
     <p v-else-if="status === 'inactive'" class="muted">
-      Aktywuj profil, aby brać udział w eventach i zbierać wyniki.
-      <RouterLink :to="{ name: 'activate' }">Przejdź do aktywacji</RouterLink>
+      {{ $t('myScore.inactive') }}
+      <RouterLink :to="{ name: 'activate' }">{{ $t('myScore.goActivate') }}</RouterLink>
     </p>
 
-    <p v-else-if="!row" class="muted">Nie dołączyłeś do wydarzenia.</p>
+    <p v-else-if="!row" class="muted">{{ $t('myScore.notJoined') }}</p>
+
+    <!-- Dołączył, ale jeszcze bez wyniku: samo „Brak”, bez miejsca i najlepszego wyniku. -->
+    <p v-else-if="row.best_damage == null" class="muted">{{ $t('common.none') }}</p>
 
     <template v-else>
       <div class="current">
         <p class="position">
-          Miejsce <strong>{{ position ? `#${position}` : '—' }}</strong>
-          <span v-if="position" class="muted"> z {{ participants }}</span>
+          {{ $t('common.place') }} <strong>{{ position ? `#${position}` : '—' }}</strong>
+          <span v-if="position" class="muted">
+            {{ $t('common.ofTotal', { total: participants }) }}
+          </span>
         </p>
         <p class="best">
-          <span class="muted">Najlepszy wynik w evencie</span>
-          <strong>{{ row.best_damage == null ? 'Brak' : formatNumber(row.best_damage) }}</strong>
+          <span class="muted">{{ $t('myScore.bestInEvent') }}</span>
+          <strong>{{ formatNumber(row.best_damage) }}</strong>
         </p>
         <TankBadge v-if="row.best_tank" :tank="row.best_tank" />
       </div>

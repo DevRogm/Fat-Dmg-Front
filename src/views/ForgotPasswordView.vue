@@ -26,24 +26,27 @@ async function submit() {
 
 <template>
   <section class="card">
-    <h1>Reset hasła</h1>
+    <h1>{{ $t('forgot.title') }}</h1>
 
     <template v-if="sent">
-      <p>
-        Jeśli konto z adresem <strong>{{ email }}</strong> istnieje, wysłaliśmy na nie link do
-        ustawienia nowego hasła. Link jest ważny 2 godziny.
+      <i18n-t keypath="forgot.sent" scope="global" tag="p">
+        <template #email>
+          <strong>{{ email }}</strong>
+        </template>
+      </i18n-t>
+      <p class="muted">
+        <RouterLink :to="{ name: 'login' }">{{ $t('common.backToLogin') }}</RouterLink>
       </p>
-      <p class="muted"><RouterLink :to="{ name: 'login' }">Wróć do logowania</RouterLink></p>
     </template>
 
     <form v-else class="stack" @submit.prevent="submit">
-      <p class="muted">Podaj adres e-mail przypisany do konta, a wyślemy Ci link do resetu.</p>
+      <p class="muted">{{ $t('forgot.intro') }}</p>
       <p v-if="error" class="alert" role="alert">{{ error }}</p>
 
       <FormField
         id="email"
         v-model="email"
-        label="E-mail"
+        :label="$t('common.email')"
         type="email"
         autocomplete="email"
         required
@@ -51,10 +54,12 @@ async function submit() {
       />
 
       <button class="btn" type="submit" :disabled="loading">
-        {{ loading ? 'Wysyłanie…' : 'Wyślij link' }}
+        {{ loading ? $t('common.sending') : $t('forgot.submit') }}
       </button>
 
-      <p class="muted"><RouterLink :to="{ name: 'login' }">Wróć do logowania</RouterLink></p>
+      <p class="muted">
+        <RouterLink :to="{ name: 'login' }">{{ $t('common.backToLogin') }}</RouterLink>
+      </p>
     </form>
   </section>
 </template>

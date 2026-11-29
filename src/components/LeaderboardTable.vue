@@ -1,10 +1,12 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import PlayerLink from '@/components/PlayerLink.vue'
 import TankBadge from '@/components/TankBadge.vue'
 import { formatNumber } from '@/utils/format'
 
+const { t } = useI18n({ useScope: 'global' })
 const props = defineProps({
   /** @type {import('vue').PropType<import('@/api/events').LeaderboardRow[]>} */
   rows: { type: Array, default: () => [] },
@@ -14,7 +16,8 @@ const props = defineProps({
   limit: { type: Number, default: 20 },
   /** Gdy ustawione: tabela jest dzielona na strony po tyle wierszy. */
   pageSize: { type: Number, default: null },
-  title: { type: String, default: 'Tabela wyników' },
+  /** Domyślnie: „Tabela wyników” (z tłumaczeń). */
+  title: { type: String, default: '' },
   /** Dopełnia ostatnią stronę pustymi wierszami, żeby tabela miała stałą wysokość. */
   padRows: { type: Boolean, default: false },
 })
@@ -46,22 +49,25 @@ watch(pageCount, (count) => {
 })
 
 const caption = computed(() => {
-  if (paged.value) return `${props.title}, strona ${page.value} z ${pageCount.value}`
-  return props.limit == null ? props.title : `Top ${props.limit}`
+  const title = props.title || t('leaderboard.title')
+  if (paged.value) {
+    return t('leaderboard.captionPaged', { title, page: page.value, count: pageCount.value })
+  }
+  return props.limit == null ? title : t('leaderboard.captionTop', { limit: props.limit })
 })
 </script>
 
 <template>
   <section class="panel board">
     <div class="head">
-      <h2>{{ title }}</h2>
-      <ul class="legend" aria-label="Legenda: kolor podkreślenia nicku oznacza konsolę">
+      <h2>{{ title || $t('leaderboard.title') }}</h2>
+      <ul class="legend" :aria-label="$t('leaderboard.legend')">
         <li><span class="swatch xbox" aria-hidden="true" /> Xbox</li>
         <li><span class="swatch playstation" aria-hidden="true" /> PlayStation</li>
       </ul>
     </div>
 
-    <p v-if="rows.length === 0" class="muted">Nikt jeszcze nie dołączył do eventu.</p>
+    <p v-if="rows.length === 0" class="muted">{{ $t('leaderboard.empty') }}</p>
 
     <template v-else>
       <div class="table-wrap">
@@ -74,9 +80,9 @@ const caption = computed(() => {
           <thead>
             <tr>
               <th scope="col" class="num col-place">#</th>
-              <th scope="col" class="col-player">Gracz</th>
+              <th scope="col" class="col-player">{{ $t('common.player') }}</th>
               <th scope="col" class="num col-damage">Damage</th>
-              <th scope="col" class="col-tank">Czołg</th>
+              <th scope="col" class="col-tank">{{ $t('common.tank') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -107,12 +113,12 @@ const caption = computed(() => {
       </div>
 
       <p v-if="truncated" class="muted more">
-        Pokazano {{ limit }} z {{ rows.length }} uczestników.
+        {{ $t('leaderboard.shown', { limit, total: rows.length }) }}
       </p>
 
-      <nav v-if="paged && pageCount > 1" class="pager" aria-label="Strony tabeli wyników">
+      <nav v-if="paged && pageCount > 1" class="pager" :aria-label="$t('leaderboard.pages')">
         <p class="muted" aria-live="polite">
-          Wyniki {{ offset + 1 }}–{{ rangeEnd }} z {{ rows.length }}
+          {{ $t('leaderboard.range', { from: offset + 1, to: rangeEnd, total: rows.length }) }}
         </p>
         <div class="pager-buttons">
           <button
@@ -121,16 +127,16 @@ const caption = computed(() => {
             :disabled="page <= 1"
             @click="page--"
           >
-            ← Poprzednia
+            ← {{ $t('leaderboard.prev') }}
           </button>
-          <span class="muted">Strona {{ page }} z {{ pageCount }}</span>
+          <span class="muted">{{ $t('common.pageOf', { page, count: pageCount }) }}</span>
           <button
             class="btn btn-secondary btn-small"
             type="button"
             :disabled="page >= pageCount"
             @click="page++"
           >
-            Następna →
+            {{ $t('leaderboard.next') }} →
           </button>
         </div>
       </nav>

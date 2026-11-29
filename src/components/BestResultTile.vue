@@ -6,7 +6,8 @@ defineProps({
   /** @type {import('vue').PropType<import('@/api/profiles').Tank>} */
   tank: { type: Object, required: true },
   eventName: { type: String, default: '' },
-  label: { type: String, default: 'Najlepszy wynik' },
+  /** Domyślnie: „Najlepszy wynik” (z tłumaczeń). */
+  label: { type: String, default: '' },
   /** Mniejsza wersja do wstawienia w jednej linii z innymi kafelkami. */
   compact: { type: Boolean, default: false },
   /** Zdjęcie wypełnia ramkę w pionie, a wynik jest dosunięty do prawej. */
@@ -21,7 +22,7 @@ defineProps({
       <div v-else class="best-img best-img-empty" aria-hidden="true" />
     </div>
     <div class="best-info">
-      <span class="best-label">{{ label }}</span>
+      <span class="best-label">{{ label || $t('common.bestResult') }}</span>
       <strong class="best-damage">{{ formatNumber(damage) }}</strong>
       <span class="best-tank">{{ tank.name }}</span>
       <span class="muted">
