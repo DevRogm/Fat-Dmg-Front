@@ -54,9 +54,11 @@ async function logout() {
           <RouterLink :to="{ name: 'news' }">{{ $t('nav.news') }}</RouterLink>
           <RouterLink :to="{ name: 'events' }">{{ $t('nav.events') }}</RouterLink>
           <RouterLink :to="{ name: 'stats' }">{{ $t('nav.stats') }}</RouterLink>
-          <RouterLink :to="{ name: 'achievements' }">{{ $t('nav.achievements') }}</RouterLink>
+          <RouterLink :to="{ name: 'followed' }">{{ $t('nav.followed') }}</RouterLink>
+          <RouterLink :to="{ name: 'ranking' }">{{ $t('nav.ranking') }}</RouterLink>
           <RouterLink :to="{ name: 'youtube' }">{{ $t('nav.youtube') }}</RouterLink>
           <RouterLink :to="{ name: 'reports' }">{{ $t('nav.reports') }}</RouterLink>
+          <RouterLink :to="{ name: 'support' }">{{ $t('nav.support') }}</RouterLink>
           <template v-if="auth.isAuthenticated">
             <RouterLink :to="{ name: 'profile' }">{{ $t('nav.profile') }}</RouterLink>
             <RouterLink :to="{ name: 'account' }">{{ $t('nav.account') }}</RouterLink>
@@ -115,8 +117,8 @@ async function logout() {
 }
 
 .header-inner {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.5rem;
   min-height: 3.5rem;
@@ -124,6 +126,7 @@ async function logout() {
 
 .brand {
   display: flex;
+  flex: none;
   align-items: center;
   padding-block: 0.25rem;
 }
@@ -139,21 +142,35 @@ async function logout() {
   margin-left: auto;
 }
 
+/* Linki zajmują środek (zawijają się w swojej kolumnie), a blok użytkownika
+   jest zawsze przyklejony w prawym górnym rogu nagłówka – niezależnie od liczby zakładek. */
 .nav {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  min-width: 0;
+}
+
+.nav-links {
   display: flex;
   flex: 1;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  gap: 0.5rem 1rem;
+  min-width: 0;
 }
 
-.nav-links,
 .nav-user {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.5rem 1rem;
+  align-self: flex-start;
+  gap: 0.5rem 0.75rem;
+  padding-top: 0.75rem;
+  white-space: nowrap;
 }
 
 .nav-links a {
@@ -224,6 +241,10 @@ async function logout() {
     display: inline-block;
   }
 
+  .header-inner {
+    flex-wrap: wrap;
+  }
+
   .nav {
     display: none;
     flex-basis: 100%;
@@ -240,6 +261,11 @@ async function logout() {
   .nav-user {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .nav-user {
+    align-self: stretch;
+    padding-top: 0;
   }
 }
 </style>

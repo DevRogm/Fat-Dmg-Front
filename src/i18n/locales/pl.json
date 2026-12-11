@@ -42,9 +42,11 @@
     "news": "Aktualności",
     "events": "Wydarzenia",
     "stats": "Statystyki",
-    "achievements": "Osiągnięcia",
+    "ranking": "Ranking generalny",
     "youtube": "Kanał YT",
     "reports": "Zgłoszenia",
+    "support": "Wsparcie",
+    "followed": "Obserwowani",
     "profile": "Profil",
     "account": "Konto",
     "activation": "Aktywacja",
@@ -169,7 +171,9 @@
     "ongoing": "trwa",
     "historyPages": "Strony historii eventów",
     "topBattles": "Najlepsze bitwy (TOP 100)",
-    "topBattlesCaption": "Najlepsze bitwy"
+    "topBattlesCaption": "Najlepsze bitwy",
+    "recentBattles": "Ostatnie 10 bitew",
+    "recentBattlesCaption": "Ostatnie bitwy gracza"
   },
   "news": {
     "title": "Aktualności",
@@ -326,5 +330,41 @@
   "topScores": {
     "title": "Najlepsze wyniki",
     "pages": "Strony: {caption}"
+  },
+  "ranking": {
+    "title": "Ranking generalny"
+  },
+  "support": {
+    "title": "Wesprzyj rozwój aplikacji",
+    "intro": "Aplikacja jest darmowa. Jeśli chcesz, możesz dobrowolnie wesprzeć jej rozwój, np. opłacenie serwera i domeny.",
+    "noBenefits": "Wsparcie jest darowizną na rozwój aplikacji. Nie daje żadnych dodatkowych funkcji, wyróżnień ani korzyści.",
+    "buycoffee": {
+      "title": "buycoffee.to",
+      "desc": "Płatność BLIK-iem, kartą lub szybkim przelewem.",
+      "button": "Przejdź do buycoffee.to"
+    },
+    "kofi": {
+      "title": "Ko-fi (dla osób spoza Polski)",
+      "desc": "Dobrowolne wsparcie przez Ko-fi.",
+      "button": "Przejdź do Ko-fi"
+    }
+  },
+  "followed": {
+    "title": "Obserwowani gracze",
+    "add": "Dodaj do obserwowanych",
+    "addPlayer": "Dodaj gracza {nick} do obserwowanych",
+    "alreadyFollowed": "obserwujesz",
+    "limitReached": "Możesz obserwować maksymalnie {max} graczy.",
+    "counter": "Obserwujesz {count} z {max} graczy",
+    "empty": "Nie obserwujesz jeszcze nikogo. Wyszukaj gracza i kliknij „+”, aby dodać go do obserwowanych (maks. {max}).",
+    "expand": "Rozwiń",
+    "collapse": "Zwiń",
+    "fullStats": "Pełne statystyki",
+    "remove": "Przestań obserwować",
+    "removePlayer": "Przestań obserwować gracza {nick}",
+    "loadFailed": "Nie udało się pobrać bitew: {error}",
+    "noBattles": "Ten gracz nie ma jeszcze zapisanych bitew.",
+    "battlesCaption": "Ostatnie {count} bitew gracza {nick}",
+    "image": "Zdjęcie czołgu"
   }
 }

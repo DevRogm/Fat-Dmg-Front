@@ -4,11 +4,20 @@ import { RouterLink, useRouter } from 'vue-router'
 
 import * as profilesApi from '@/api/profiles'
 import PlayerName from '@/components/PlayerName.vue'
+import { MAX_FOLLOWED, useFollowedStore } from '@/stores/followed'
 
 const MIN_LENGTH = 2
 const DEBOUNCE_MS = 300
 
+const props = defineProps({
+  /** Tryb obserwowania: przy każdym wyniku przycisk „+” dodający gracza do obserwowanych. */
+  follow: { type: Boolean, default: false },
+  /** id pola – musi być unikalne, gdy na stronie są dwie wyszukiwarki. */
+  inputId: { type: String, default: 'player-search' },
+})
+
 const router = useRouter()
+const followed = useFollowedStore()
 
 const query = ref('')
 const results = ref([])
@@ -64,8 +73,17 @@ function clear() {
   query.value = ''
 }
 
-// Enter otwiera pierwszy wynik.
+function add(profile) {
+  if (followed.follow(profile)) clear()
+}
+
+// Enter: w trybie obserwowania dodaje pierwszy nieobserwowany wynik, w innym otwiera pierwszy wynik.
 function submit() {
+  if (props.follow) {
+    const candidate = results.value.find((p) => !followed.isFollowed(p.id))
+    if (candidate) add(candidate)
+    return
+  }
   const first = results.value[0]
   if (!first) return
   router.push({ name: 'stats', params: { id: first.id } })
@@ -78,9 +96,9 @@ onUnmounted(() => clearTimeout(timer))
 <template>
   <form class="search" role="search" @submit.prevent="submit">
     <div class="field">
-      <label for="player-search">{{ $t('playerSearch.label') }}</label>
+      <label :for="inputId">{{ $t('playerSearch.label') }}</label>
       <input
-        id="player-search"
+        :id="inputId"
         v-model="query"
         type="search"
         autocomplete="off"
@@ -89,7 +107,9 @@ onUnmounted(() => clearTimeout(timer))
     </div>
 
     <p v-if="error" class="alert" role="alert">{{ error }}</p>
-    <p v-else-if="loading" class="muted" role="status">{{ $t('playerSearch.searching') }}</p>
+    <p v-else-if="loading" class="muted" role="status">
+      {{ $t('playerSearch.searching') }}
+    </p>
 
     <template v-else-if="searched">
       <p v-if="results.length === 0" class="muted" role="status">
@@ -98,10 +118,34 @@ onUnmounted(() => clearTimeout(timer))
 
       <template v-else>
         <ul class="results">
-          <li v-for="profile in results" :key="profile.id">
+          <li v-for="profile in results" :key="profile.id" :class="{ 'with-action': follow }">
             <RouterLink :to="{ name: 'stats', params: { id: profile.id } }" @click="clear">
-              <PlayerName :nickname="profile.nickname" :console-type="profile.console" />
+              <PlayerName
+                :nickname="profile.nickname"
+                :console-type="profile.console"
+                :colored="follow"
+              />
             </RouterLink>
+            <template v-if="follow">
+              <span v-if="followed.isFollowed(profile.id)" class="followed-mark">
+                ✓ {{ $t('followed.alreadyFollowed') }}
+              </span>
+              <button
+                v-else
+                class="add-btn"
+                type="button"
+                :disabled="followed.isFull"
+                :title="
+                  followed.isFull
+                    ? $t('followed.limitReached', { max: MAX_FOLLOWED })
+                    : $t('followed.add')
+                "
+                :aria-label="$t('followed.addPlayer', { nick: profile.nickname })"
+                @click="add(profile)"
+              >
+                +
+              </button>
+            </template>
           </li>
         </ul>
         <p v-if="total > results.length" class="muted">
@@ -149,5 +193,50 @@ onUnmounted(() => clearTimeout(timer))
 .results a:hover,
 .results a:focus-visible {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.results li.with-action {
+  display: flex;
+  align-items: center;
+}
+
+.results li.with-action a {
+  flex: 1;
+  min-width: 0;
+}
+
+.add-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0.5rem;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.add-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.add-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.followed-mark {
+  flex: none;
+  margin-right: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
 }
 </style>

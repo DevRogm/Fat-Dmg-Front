@@ -64,7 +64,9 @@ onMounted(() => {
   if (!auth.profile) loadProfile()
 })
 
-watch(() => [profile.value?.id, profile.value?.is_active], loadScores, { immediate: true })
+watch(() => [profile.value?.id, profile.value?.is_active], loadScores, {
+  immediate: true,
+})
 </script>
 
 <template>
@@ -85,7 +87,9 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, { immedia
         <dl class="details">
           <div>
             <dt>{{ $t('profile.nick') }}</dt>
-            <dd><PlayerName :nickname="profile.nickname" :console-type="profile.console" /></dd>
+            <dd>
+              <PlayerName :nickname="profile.nickname" :console-type="profile.console" />
+            </dd>
           </div>
           <div>
             <dt>{{ $t('common.console') }}</dt>
@@ -125,13 +129,15 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, { immedia
             {{ $t('common.retry') }}
           </button>
         </p>
-        <p v-else-if="recentBattles.length === 0" class="muted">{{ $t('profile.noBattles') }}</p>
-        <TopScoresTable
-          v-else
-          :scores="recentBattles"
-          :ranked="false"
-          :caption="$t('profile.recentCaption')"
-        />
+        <p v-else-if="recentBattles.length === 0" class="muted">
+          {{ $t('profile.noBattles') }}
+        </p>
+        <TopScoresTable v-else :scores="recentBattles" :caption="$t('profile.recentCaption')" />
+      </section>
+
+      <section v-if="profile.is_active" class="panel">
+        <h2>{{ $t('achievements.title') }}</h2>
+        <p class="badge-wip">{{ $t('common.wip') }}</p>
       </section>
     </template>
   </div>
@@ -209,5 +215,16 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, { immedia
   flex: 1 1 18rem;
   max-width: 28rem;
   margin-left: auto;
+}
+
+.badge-wip {
+  display: inline-block;
+  margin: 0;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
 }
 </style>

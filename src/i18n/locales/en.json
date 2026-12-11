@@ -42,9 +42,11 @@
     "news": "News",
     "events": "Events",
     "stats": "Statistics",
-    "achievements": "Achievements",
+    "ranking": "Overall ranking",
     "youtube": "YouTube",
     "reports": "Reports",
+    "support": "Support",
+    "followed": "Following",
     "profile": "Profile",
     "account": "Account",
     "activation": "Activation",
@@ -169,7 +171,9 @@
     "ongoing": "ongoing",
     "historyPages": "Event history pages",
     "topBattles": "Best battles (TOP 100)",
-    "topBattlesCaption": "Best battles"
+    "topBattlesCaption": "Best battles",
+    "recentBattles": "Last 10 battles",
+    "recentBattlesCaption": "Player's recent battles"
   },
   "news": {
     "title": "News",
@@ -326,5 +330,41 @@
   "topScores": {
     "title": "Best results",
     "pages": "Pages: {caption}"
+  },
+  "ranking": {
+    "title": "Overall ranking"
+  },
+  "support": {
+    "title": "Support the development of the app",
+    "intro": "The app is free. If you wish, you can voluntarily support its development, e.g. paying for the server and domain.",
+    "noBenefits": "Support is a donation towards the development of the app. It does not unlock any extra features, perks or benefits.",
+    "buycoffee": {
+      "title": "buycoffee.to",
+      "desc": "Pay with BLIK, a card or an instant bank transfer.",
+      "button": "Go to buycoffee.to"
+    },
+    "kofi": {
+      "title": "Ko-fi (for supporters outside Poland)",
+      "desc": "Voluntary support via Ko-fi.",
+      "button": "Go to Ko-fi"
+    }
+  },
+  "followed": {
+    "title": "Followed players",
+    "add": "Follow",
+    "addPlayer": "Follow player {nick}",
+    "alreadyFollowed": "following",
+    "limitReached": "You can follow up to {max} players.",
+    "counter": "Following {count} of {max} players",
+    "empty": "You are not following anyone yet. Search for a player and click “+” to follow them (max. {max}).",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "fullStats": "Full stats",
+    "remove": "Unfollow",
+    "removePlayer": "Unfollow player {nick}",
+    "loadFailed": "Could not load battles: {error}",
+    "noBattles": "This player has no recorded battles yet.",
+    "battlesCaption": "Last {count} battles of {nick}",
+    "image": "Tank image"
   }
 }

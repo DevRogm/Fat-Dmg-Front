@@ -5,8 +5,16 @@ import { useAuthStore } from '@/stores/auth'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', name: 'home', component: () => import('@/views/HomeView.vue') },
-    { path: '/events', name: 'events', component: () => import('@/views/EventsView.vue') },
+    {
+      path: '/',
+      name: 'home',
+      component: () => import('@/views/HomeView.vue'),
+    },
+    {
+      path: '/events',
+      name: 'events',
+      component: () => import('@/views/EventsView.vue'),
+    },
     {
       path: '/events/:id(\\d+)',
       name: 'event-detail',
@@ -20,12 +28,30 @@ const router = createRouter({
       props: true,
     },
     {
-      path: '/achievements',
-      name: 'achievements',
-      component: () => import('@/views/AchievementsView.vue'),
+      path: '/followed',
+      name: 'followed',
+      component: () => import('@/views/FollowedView.vue'),
     },
-    { path: '/news', name: 'news', component: () => import('@/views/NewsView.vue') },
-    { path: '/youtube', name: 'youtube', component: () => import('@/views/YoutubeView.vue') },
+    {
+      path: '/ranking',
+      name: 'ranking',
+      component: () => import('@/views/RankingView.vue'),
+    },
+    {
+      path: '/support',
+      name: 'support',
+      component: () => import('@/views/SupportView.vue'),
+    },
+    {
+      path: '/news',
+      name: 'news',
+      component: () => import('@/views/NewsView.vue'),
+    },
+    {
+      path: '/youtube',
+      name: 'youtube',
+      component: () => import('@/views/YoutubeView.vue'),
+    },
     {
       path: '/login',
       name: 'login',

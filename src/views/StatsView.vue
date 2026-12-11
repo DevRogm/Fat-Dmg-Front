@@ -17,6 +17,7 @@ import { formatConsole, formatNumber, formatTankType, formatTier } from '@/utils
 const { t } = useI18n({ useScope: 'global' })
 const TOP_BATTLES_LIMIT = 100
 const EVENTS_PER_PAGE = 5
+const RECENT_BATTLES_LIMIT = 10
 
 const props = defineProps({
   /** Z adresu /stats/:id; brak = bez wybranego gracza. */
@@ -29,6 +30,7 @@ const router = useRouter()
 /** @type {import('vue').Ref<{ profile: import('@/api/profiles').Profile, summary: import('@/api/profiles').ProfileStatsSummary, events: import('@/api/profiles').ProfileEventResult[] }|null>} */
 const stats = ref(null)
 const topBattles = ref([])
+const recentBattles = ref([])
 const loading = ref(false)
 const error = ref('')
 const notFound = ref(false)
@@ -41,18 +43,21 @@ async function load(id) {
   error.value = ''
   notFound.value = false
   try {
-    const [data, scores] = await Promise.all([
+    const [data, scores, recent] = await Promise.all([
       profilesApi.getProfileStats(id),
-      // Lista najlepszych bitew jest dodatkiem – jej błąd nie psuje strony.
+      // Listy bitew są dodatkiem – ich błąd nie psuje strony.
       profilesApi.getTopScores(id).catch(() => []),
+      profilesApi.getRecentBattles(id).catch(() => []),
     ])
     if (current !== requestId) return
     stats.value = data
     topBattles.value = scores.slice(0, TOP_BATTLES_LIMIT)
+    recentBattles.value = recent.slice(0, RECENT_BATTLES_LIMIT)
   } catch (e) {
     if (current !== requestId) return
     stats.value = null
     topBattles.value = []
+    recentBattles.value = []
     if (e.status === 404) notFound.value = true
     else error.value = e.message
   } finally {
@@ -94,8 +99,14 @@ const tiles = computed(() => {
   if (!s) return []
   return [
     { label: t('stats.tileEvents'), value: formatNumber(s.events_played) },
-    { label: t('stats.tileLastPlace'), value: lastPlace.value ? `#${lastPlace.value}` : '—' },
-    { label: t('stats.tileBestPlace'), value: s.best_place ? `#${s.best_place}` : '—' },
+    {
+      label: t('stats.tileLastPlace'),
+      value: lastPlace.value ? `#${lastPlace.value}` : '—',
+    },
+    {
+      label: t('stats.tileBestPlace'),
+      value: s.best_place ? `#${s.best_place}` : '—',
+    },
     { label: t('stats.tileBattles'), value: formatNumber(s.battles_count) },
     { label: t('stats.tileAvgDamage'), value: formatNumber(s.average_damage) },
   ]
@@ -125,7 +136,9 @@ function placeLabel(row) {
       </template>
     </i18n-t>
 
-    <p v-else-if="loading && !stats" class="muted">{{ $t('common.loading') }}</p>
+    <p v-else-if="loading && !stats" class="muted">
+      {{ $t('common.loading') }}
+    </p>
 
     <section v-else-if="notFound" class="panel">
       <h2>{{ $t('stats.notFoundTitle') }}</h2>
@@ -177,6 +190,15 @@ function placeLabel(row) {
           </li>
         </ul>
 
+        <section v-if="recentBattles.length" class="panel recent">
+          <h2>{{ $t('stats.recentBattles') }}</h2>
+          <TopScoresTable
+            :scores="recentBattles"
+            :ranked="false"
+            :caption="$t('stats.recentBattlesCaption')"
+          />
+        </section>
+
         <section class="panel">
           <h2>{{ $t('stats.history') }}</h2>
           <div class="table-wrap">
@@ -198,16 +220,24 @@ function placeLabel(row) {
               <tbody>
                 <tr v-for="row in eventsPager.items.value" :key="row.event_id">
                   <td>
-                    <RouterLink :to="{ name: 'event-detail', params: { id: row.event_id } }">
+                    <RouterLink
+                      :to="{
+                        name: 'event-detail',
+                        params: { id: row.event_id },
+                      }"
+                    >
                       {{ row.event }}
                     </RouterLink>
                     <div class="muted small">
-                      Tier {{ formatTier(row.tank_tier) }} · {{ formatTankType(row.tank_type) }}
+                      Tier {{ formatTier(row.tank_tier) }} ·
+                      {{ formatTankType(row.tank_type) }}
                     </div>
                   </td>
                   <td class="num">{{ placeLabel(row) }}</td>
                   <td class="num">{{ row.participants_count }}</td>
-                  <td class="num strong">{{ formatNumber(row.best_damage) }}</td>
+                  <td class="num strong">
+                    {{ formatNumber(row.best_damage) }}
+                  </td>
                   <td><TankBadge :tank="row.best_tank" /></td>
                 </tr>
               </tbody>
@@ -352,5 +382,12 @@ function placeLabel(row) {
 
 .small {
   font-size: 0.8125rem;
+}
+
+/* Ostatnie bitwy na górze, wyśrodkowane – tabela z 5 kolumnami nie potrzebuje pełnej szerokości. */
+.recent {
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
 }
 </style>

@@ -34,9 +34,7 @@ onMounted(load)
 </script>
 
 <template>
-  <section class="achievements container">
-    <h1>{{ $t('achievements.title') }}</h1>
-
+  <div class="achievements">
     <p v-if="error" class="alert" role="alert">
       {{ error }}
       <button class="btn btn-secondary btn-small" type="button" @click="load">
@@ -44,45 +42,48 @@ onMounted(load)
       </button>
     </p>
     <p v-else-if="loading" class="muted">{{ $t('common.loading') }}</p>
-    <p v-else-if="groups.length === 0" class="muted">{{ $t('achievements.empty') }}</p>
+    <p v-else-if="groups.length === 0" class="muted">
+      {{ $t('achievements.empty') }}
+    </p>
 
     <template v-else>
       <section v-for="group in groups" :key="group.name" class="group">
-        <h2>{{ group.name }}</h2>
+        <h3>{{ group.name }}</h3>
         <ul class="grid">
-          <li v-for="item in group.items" :key="item.id" class="badge-card panel">
+          <!-- earned: pole, które backend doda po zrobieniu logiki; brak = emblemat niezdobyty (szary) -->
+          <li
+            v-for="item in group.items"
+            :key="item.id"
+            class="badge-card"
+            :class="{ locked: !item.earned }"
+          >
             <img :src="item.image" alt="" class="badge-img" loading="lazy" />
             <div>
-              <h3>{{ item.name }}</h3>
+              <h4>{{ item.name }}</h4>
               <p class="muted">{{ item.description }}</p>
             </div>
           </li>
         </ul>
       </section>
     </template>
-  </section>
+  </div>
 </template>
 
 <style scoped>
 .achievements {
-  margin-block: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
-.achievements h1 {
-  margin: 0;
-}
-
-.group h2 {
+.group h3 {
   margin: 0 0 0.75rem;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
   gap: 0.75rem;
   margin: 0;
   padding: 0;
@@ -94,6 +95,9 @@ onMounted(load)
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .badge-img {
@@ -103,7 +107,17 @@ onMounted(load)
   object-fit: contain;
 }
 
-.badge-card h3 {
+/* Niezdobyte emblematy: szare i przygaszone. */
+.badge-card.locked .badge-img {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.badge-card.locked h4 {
+  color: var(--text-muted);
+}
+
+.badge-card h4 {
   margin: 0 0 0.25rem;
   font-size: 1rem;
 }

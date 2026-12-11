@@ -12,6 +12,8 @@ const props = defineProps({
   caption: { type: String, default: '' },
   /** Kolumna z numerem pozycji (ranking). Dla listy chronologicznej wyłącz. */
   ranked: { type: Boolean, default: true },
+  /** Kolumna z nazwą eventu (do wyłączenia w wąskich widokach). */
+  showEvent: { type: Boolean, default: true },
 })
 
 const pager = usePagination(() => props.scores, props.perPage)
@@ -31,7 +33,7 @@ const pager = usePagination(() => props.scores, props.perPage)
             <th v-if="ranked" scope="col" class="num">#</th>
             <th scope="col" class="num">Damage</th>
             <th scope="col">{{ $t('common.tank') }}</th>
-            <th scope="col">Event</th>
+            <th v-if="showEvent" scope="col">Event</th>
             <th scope="col">{{ $t('common.date') }}</th>
           </tr>
         </thead>
@@ -43,7 +45,7 @@ const pager = usePagination(() => props.scores, props.perPage)
             <td v-if="ranked" class="num muted">{{ pager.offset.value + index + 1 }}</td>
             <td class="num damage">{{ formatNumber(score.damage) }}</td>
             <td><TankBadge :tank="score.tank" /></td>
-            <td>{{ score.event }}</td>
+            <td v-if="showEvent">{{ score.event }}</td>
             <td class="date">{{ formatDateTime(score.damage_date) }}</td>
           </tr>
         </tbody>
