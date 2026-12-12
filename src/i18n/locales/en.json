@@ -44,9 +44,8 @@
     "stats": "Statistics",
     "ranking": "Overall ranking",
     "youtube": "YouTube",
-    "reports": "Reports",
+    "faq": "FAQ",
     "support": "Support",
-    "followed": "Following",
     "profile": "Profile",
     "account": "Account",
     "activation": "Activation",
@@ -172,8 +171,9 @@
     "historyPages": "Event history pages",
     "topBattles": "Best battles (TOP 100)",
     "topBattlesCaption": "Best battles",
-    "recentBattles": "Last 10 battles",
-    "recentBattlesCaption": "Player's recent battles"
+    "recentBattles": "Recent battles (max. 100)",
+    "recentBattlesCaption": "Player's recent battles",
+    "loginToFollow": "Log in to follow and compare players."
   },
   "news": {
     "title": "News",
@@ -225,13 +225,16 @@
     "active": "Active",
     "inactive": "Inactive",
     "inactiveNote": "Your profile is not active, so you can't join events.",
-    "recent": "Recent battles (max. 100)",
-    "battlesFailed": "Failed to load battles: {error}",
-    "noBattles": "No recorded battles.",
-    "recentCaption": "Recent battles"
+    "avatarAdd": "Add avatar",
+    "avatarChange": "Change avatar",
+    "avatarRemove": "Remove avatar",
+    "avatarChoose": "Choose an avatar file",
+    "avatarHint": "JPEG, PNG or WebP, up to 2 MB.",
+    "avatarBadFormat": "Allowed formats: JPEG, PNG, WebP.",
+    "avatarTooBig": "The avatar can be at most 2 MB."
   },
   "reports": {
-    "title": "Reports",
+    "title": "Report a bug or suggestion",
     "intro": "Found a bug in the app or have some feedback? Describe the problem and, if you can, attach a screenshot.",
     "thanks": "Thank you! Your report has been sent.",
     "image": "Image (optional, up to 5 MB)",
@@ -351,20 +354,55 @@
   },
   "followed": {
     "title": "Followed players",
-    "add": "Follow",
-    "addPlayer": "Follow player {nick}",
-    "alreadyFollowed": "following",
+    "follow": "Follow",
+    "unfollow": "Unfollow",
+    "unfollowPlayer": "Unfollow player {nick}",
     "limitReached": "You can follow up to {max} players.",
-    "counter": "Following {count} of {max} players",
-    "empty": "You are not following anyone yet. Search for a player and click “+” to follow them (max. {max}).",
+    "empty": "You are not following anyone yet. Search for a player and click “Follow” (max. {max}).",
+    "listFailed": "Could not load followed players: {error}",
     "expand": "Expand",
     "collapse": "Collapse",
     "fullStats": "Full stats",
-    "remove": "Unfollow",
-    "removePlayer": "Unfollow player {nick}",
     "loadFailed": "Could not load battles: {error}",
     "noBattles": "This player has no recorded battles yet.",
     "battlesCaption": "Last {count} battles of {nick}",
     "image": "Tank image"
+  },
+  "compare": {
+    "button": "Compare",
+    "hide": "Hide comparison",
+    "title": "Best results by tier",
+    "tier": "Tier",
+    "tiersWon": "Tiers won",
+    "caption": "Best results on each tier: {me} and {other}",
+    "loadFailed": "Could not load the comparison: {error}",
+    "note": "Based on the best result from battles recorded in FatDmg events, on tanks of the given tier. The better result is highlighted.",
+    "avgDamage": "Average damage",
+    "battles": "Recorded battles",
+    "events": "Events played",
+    "bestPlace": "Best place"
+  },
+  "faq": {
+    "title": "FAQ",
+    "questions": "Frequently asked questions",
+    "loginToReport": "{link} to send a report.",
+    "items": {
+      "activation": {
+        "q": "How do I activate my profile?",
+        "a": "After signing up, choose your nickname and console in the Activation tab. The app picks a tank – play at least one battle with it, then click “Verify”. Only a battle played after the activation started counts, and you have one hour to verify."
+      },
+      "follow": {
+        "q": "How do I follow other players?",
+        "a": "Find a player in the Stats tab and click “Follow”. You can follow up to 5 players. Followed players appear at the bottom of your stats in collapsed cards, with their recent battles."
+      },
+      "compare": {
+        "q": "How do I compare myself with another player?",
+        "a": "Find a player in the Stats tab and click “Compare”. You will see a table of best results on every tier: you on the left, the other player on the right."
+      },
+      "avatar": {
+        "q": "How do I set an avatar?",
+        "a": "Open the Profile tab and click “Add avatar”. Supported formats are JPEG, PNG and WebP, up to 2 MB. Your avatar is shown next to your nickname in the top right corner."
+      }
+    }
   }
 }

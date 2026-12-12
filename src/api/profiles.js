@@ -2,7 +2,8 @@ import { request } from './client'
 
 /**
  * @typedef {{ id: number, nickname: string|null, console: 'x'|'p'|null,
- *   full_nickname: string|null, is_active: boolean, is_staff?: boolean }} Profile
+ *   full_nickname: string|null, is_active: boolean, avatar: string|null,
+ *   is_staff?: boolean }} Profile
  * (is_staff zwraca tylko profiles/me/ – publiczna lista profili go nie ma)
  * @typedef {{ tank_id: number, name: string, nation: string, tank_type: string,
  *   tier: number, is_premium: boolean, img: string|null }} Tank
@@ -60,3 +61,34 @@ export const searchProfiles = (query) =>
  * @returns {Promise<{ profile: Profile, summary: ProfileStatsSummary, events: ProfileEventResult[] }>}
  */
 export const getProfileStats = (profileId) => request(`profiles/${profileId}/stats/`)
+
+/**
+ * @typedef {{ tier: number, event_id: number, event: string, tank: Tank, damage: number,
+ *   damage_date: string|null }} TierBest
+ */
+
+/** @returns {Promise<TierBest[]>} najlepszy wynik gracza na każdym tierze (tylko tiery z wynikiem) */
+export const getTierBests = (profileId) => request(`profiles/${profileId}/tier-bests/`)
+
+/** @returns {Promise<Profile[]>} obserwowani gracze zalogowanego (max 5), w kolejności dodania */
+export const getFollowing = () => request('profiles/me/following/')
+
+/** Backend odrzuca (400) powyżej limitu 5 graczy. @returns {Promise<Profile>} */
+export const followProfile = (profileId) =>
+  request(`profiles/${profileId}/follow/`, { method: 'POST' })
+
+export const unfollowProfile = (profileId) =>
+  request(`profiles/${profileId}/follow/`, { method: 'DELETE' })
+
+export const MAX_AVATAR_BYTES = 2 * 1024 * 1024
+export const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+
+/** @returns {Promise<Profile>} zaktualizowany profil */
+export function uploadAvatar(file) {
+  const form = new FormData()
+  form.append('avatar', file)
+  return request('profiles/me/avatar/', { method: 'POST', body: form })
+}
+
+/** @returns {Promise<Profile>} */
+export const deleteAvatar = () => request('profiles/me/avatar/', { method: 'DELETE' })

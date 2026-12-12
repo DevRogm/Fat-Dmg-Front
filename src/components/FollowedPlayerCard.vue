@@ -1,20 +1,29 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import * as profilesApi from '@/api/profiles'
+import CompareTable from '@/components/CompareTable.vue'
+import PlayerAvatar from '@/components/PlayerAvatar.vue'
 import PlayerName from '@/components/PlayerName.vue'
 import { formatDateTime, formatNumber } from '@/utils/format'
 
 const BATTLES_LIMIT = 20
 
 const props = defineProps({
-  /** @type {import('vue').PropType<import('@/stores/followed').FollowedPlayer>} */
+  /** @type {import('vue').PropType<import('@/api/profiles').Profile>} */
   player: { type: Object, required: true },
+  /** Zalogowany gracz – lewa strona porównania. @type {import('vue').PropType<import('@/api/profiles').Profile|null>} */
+  me: { type: Object, default: null },
+  /** Trwa usuwanie z obserwowanych. */
+  busy: { type: Boolean, default: false },
 })
 
-defineEmits(['toggle', 'remove'])
+defineEmits(['remove'])
 
+/** Karta startuje zwinięta; bitwy pobieramy dopiero przy pierwszym rozwinięciu. */
+const open = ref(false)
+const comparing = ref(false)
 /** @type {import('vue').Ref<import('@/api/profiles').ProfileScore[]>} */
 const battles = ref([])
 const loading = ref(false)
@@ -35,29 +44,26 @@ async function load() {
   }
 }
 
-// Bitwy pobieramy dopiero przy pierwszym rozwinięciu karty; zwinięcie nie kasuje danych.
-watch(
-  () => props.player.collapsed,
-  (collapsed) => {
-    if (!collapsed && !loaded.value && !loading.value) load()
-  },
-  { immediate: true },
-)
+function toggle() {
+  open.value = !open.value
+  if (open.value && !loaded.value && !loading.value) load()
+}
 
 const bodyId = `followed-${props.player.id}`
 </script>
 
 <template>
-  <article class="card-followed" :class="{ collapsed: player.collapsed }">
+  <article class="card-followed" :class="{ collapsed: !open }">
     <header class="head">
       <button
         class="toggle"
         type="button"
-        :aria-expanded="!player.collapsed"
+        :aria-expanded="open"
         :aria-controls="bodyId"
-        @click="$emit('toggle')"
+        @click="toggle"
       >
         <span class="chevron" aria-hidden="true">▾</span>
+        <PlayerAvatar :src="player.avatar" :nickname="player.nickname" :size="2" />
         <span class="nick">
           <PlayerName
             :nickname="player.nickname"
@@ -66,9 +72,7 @@ const bodyId = `followed-${props.player.id}`
             colored
           />
         </span>
-        <span class="sr-only">
-          {{ player.collapsed ? $t('followed.expand') : $t('followed.collapse') }}
-        </span>
+        <span class="sr-only">{{ open ? $t('followed.collapse') : $t('followed.expand') }}</span>
       </button>
 
       <div class="head-actions">
@@ -79,18 +83,31 @@ const bodyId = `followed-${props.player.id}`
           {{ $t('followed.fullStats') }}
         </RouterLink>
         <button
-          class="remove"
+          v-if="me"
+          class="btn btn-secondary btn-small"
           type="button"
-          :title="$t('followed.remove')"
-          :aria-label="$t('followed.removePlayer', { nick: player.nickname })"
+          :aria-pressed="comparing"
+          @click="comparing = !comparing"
+        >
+          {{ comparing ? $t('compare.hide') : $t('compare.button') }}
+        </button>
+        <button
+          class="btn btn-secondary btn-small"
+          type="button"
+          :disabled="busy"
+          :aria-label="$t('followed.unfollowPlayer', { nick: player.nickname })"
           @click="$emit('remove')"
         >
-          ✕
+          {{ $t('followed.unfollow') }}
         </button>
       </div>
     </header>
 
-    <div v-show="!player.collapsed" :id="bodyId" class="body">
+    <div v-if="comparing && me" class="compare-wrap">
+      <CompareTable :me="me" :other="player" />
+    </div>
+
+    <div v-show="open" :id="bodyId" class="body">
       <p v-if="loading && !loaded" class="muted">{{ $t('common.loading') }}</p>
       <p v-else-if="error" class="alert" role="alert">
         {{ $t('followed.loadFailed', { error }) }}
@@ -105,10 +122,7 @@ const bodyId = `followed-${props.player.id}`
         <table class="table">
           <caption class="sr-only">
             {{
-              $t('followed.battlesCaption', {
-                nick: player.nickname,
-                count: BATTLES_LIMIT,
-              })
+              $t('followed.battlesCaption', { nick: player.nickname, count: BATTLES_LIMIT })
             }}
           </caption>
           <thead>
@@ -140,12 +154,7 @@ const bodyId = `followed-${props.player.id}`
               <td class="num damage">{{ formatNumber(battle.damage) }}</td>
               <td class="date">{{ formatDateTime(battle.damage_date) }}</td>
               <td class="event">
-                <RouterLink
-                  :to="{
-                    name: 'event-detail',
-                    params: { id: battle.event_id },
-                  }"
-                >
+                <RouterLink :to="{ name: 'event-detail', params: { id: battle.event_id } }">
                   {{ battle.event }}
                 </RouterLink>
               </td>
@@ -169,7 +178,7 @@ const bodyId = `followed-${props.player.id}`
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
-  padding: 0.75rem 1rem;
+  padding: 0.6rem 1rem;
 }
 
 .card-followed:not(.collapsed) .head {
@@ -209,7 +218,7 @@ const bodyId = `followed-${props.player.id}`
 
 .nick {
   overflow: hidden;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -225,26 +234,18 @@ const bodyId = `followed-${props.player.id}`
   text-decoration: none;
 }
 
-.remove {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  font: inherit;
-  color: var(--text-muted);
-  cursor: pointer;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-}
-
-.remove:hover {
-  color: var(--danger);
-  border-color: var(--danger);
-}
-
 .body {
   padding: 0.75rem 1rem 1rem;
+}
+
+.compare-wrap {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.compare-wrap :deep(.compare) {
+  border: 0;
+  padding: 0;
 }
 
 .body p {

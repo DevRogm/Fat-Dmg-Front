@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import logo from '@/assets/logo.webp'
+import PlayerAvatar from '@/components/PlayerAvatar.vue'
 import PlayerName from '@/components/PlayerName.vue'
 import { SUPPORTED_LOCALES, setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -49,28 +50,14 @@ async function logout() {
       </button>
 
       <nav id="main-nav" class="nav" :class="{ open: menuOpen }" :aria-label="$t('nav.main')">
-        <div class="nav-links">
-          <RouterLink :to="{ name: 'home' }">{{ $t('nav.home') }}</RouterLink>
-          <RouterLink :to="{ name: 'news' }">{{ $t('nav.news') }}</RouterLink>
-          <RouterLink :to="{ name: 'events' }">{{ $t('nav.events') }}</RouterLink>
-          <RouterLink :to="{ name: 'stats' }">{{ $t('nav.stats') }}</RouterLink>
-          <RouterLink :to="{ name: 'followed' }">{{ $t('nav.followed') }}</RouterLink>
-          <RouterLink :to="{ name: 'ranking' }">{{ $t('nav.ranking') }}</RouterLink>
-          <RouterLink :to="{ name: 'youtube' }">{{ $t('nav.youtube') }}</RouterLink>
-          <RouterLink :to="{ name: 'reports' }">{{ $t('nav.reports') }}</RouterLink>
-          <RouterLink :to="{ name: 'support' }">{{ $t('nav.support') }}</RouterLink>
-          <template v-if="auth.isAuthenticated">
-            <RouterLink :to="{ name: 'profile' }">{{ $t('nav.profile') }}</RouterLink>
-            <RouterLink :to="{ name: 'account' }">{{ $t('nav.account') }}</RouterLink>
-            <RouterLink v-if="needsActivation" :to="{ name: 'activate' }">{{
-              $t('nav.activation')
-            }}</RouterLink>
-          </template>
-        </div>
-
         <div class="nav-user">
           <template v-if="auth.isAuthenticated">
             <span class="user-name">
+              <PlayerAvatar
+                :src="auth.profile?.avatar"
+                :nickname="auth.profile?.nickname"
+                :size="1.75"
+              />
               <PlayerName
                 :nickname="auth.profile?.nickname"
                 :console-type="auth.profile?.console"
@@ -104,6 +91,24 @@ async function logout() {
               {{ code.toUpperCase() }}
             </button>
           </div>
+        </div>
+
+        <div class="nav-links">
+          <RouterLink :to="{ name: 'home' }">{{ $t('nav.home') }}</RouterLink>
+          <RouterLink :to="{ name: 'news' }">{{ $t('nav.news') }}</RouterLink>
+          <RouterLink :to="{ name: 'events' }">{{ $t('nav.events') }}</RouterLink>
+          <RouterLink :to="{ name: 'stats' }">{{ $t('nav.stats') }}</RouterLink>
+          <RouterLink :to="{ name: 'ranking' }">{{ $t('nav.ranking') }}</RouterLink>
+          <RouterLink :to="{ name: 'youtube' }">{{ $t('nav.youtube') }}</RouterLink>
+          <RouterLink :to="{ name: 'faq' }">{{ $t('nav.faq') }}</RouterLink>
+          <RouterLink :to="{ name: 'support' }">{{ $t('nav.support') }}</RouterLink>
+          <template v-if="auth.isAuthenticated">
+            <RouterLink :to="{ name: 'profile' }">{{ $t('nav.profile') }}</RouterLink>
+            <RouterLink :to="{ name: 'account' }">{{ $t('nav.account') }}</RouterLink>
+            <RouterLink v-if="needsActivation" :to="{ name: 'activate' }">{{
+              $t('nav.activation')
+            }}</RouterLink>
+          </template>
         </div>
       </nav>
     </div>
@@ -142,39 +147,37 @@ async function logout() {
   margin-left: auto;
 }
 
-/* Linki zajmują środek (zawijają się w swojej kolumnie), a blok użytkownika
-   jest zawsze przyklejony w prawym górnym rogu nagłówka – niezależnie od liczby zakładek. */
+/* Zakładki są wyśrodkowane w pionie względem logo, a blok użytkownika z PL/EN
+   jest wyjęty z układu i przyklejony do prawego górnego rogu nagłówka. */
 .nav {
   display: flex;
   flex: 1;
-  align-self: stretch;
   align-items: center;
-  gap: 0.5rem 1.5rem;
-  min-width: 0;
-}
-
-.nav-links {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
   min-width: 0;
 }
 
 .nav-user {
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
   display: flex;
-  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 0.75rem;
+}
+
+.nav-links {
+  display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  align-self: flex-start;
-  gap: 0.5rem 0.75rem;
-  padding-top: 0.75rem;
+  gap: 0.5rem 2rem;
   white-space: nowrap;
 }
 
 .nav-links a {
-  padding: 0.25rem 0;
+  padding: 0.35rem 0;
+  font-size: 1.0625rem;
   color: var(--text-muted);
   text-decoration: none;
   border-bottom: 2px solid transparent;
@@ -190,6 +193,9 @@ async function logout() {
 }
 
 .user-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-weight: 600;
 }
 
@@ -232,7 +238,18 @@ async function logout() {
   background: var(--border);
 }
 
+/* Na średnich ekranach zakładki mogą się zawinąć zamiast wychodzić poza stronę. */
+@media (max-width: 84rem) {
+  .nav-links {
+    flex-wrap: wrap;
+  }
+}
+
 @media (max-width: 40rem) {
+  .header-inner {
+    flex-wrap: wrap;
+  }
+
   .brand-logo {
     height: 5rem;
   }
@@ -241,31 +258,28 @@ async function logout() {
     display: inline-block;
   }
 
-  .header-inner {
-    flex-wrap: wrap;
-  }
-
   .nav {
     display: none;
     flex-basis: 100%;
     flex-direction: column;
     align-items: stretch;
-    padding-bottom: 0.75rem;
+    gap: 0.75rem;
+    padding-block: 0 0.75rem;
   }
 
   .nav.open {
     display: flex;
   }
 
-  .nav-links,
   .nav-user {
-    flex-direction: column;
-    align-items: flex-start;
+    position: static;
+    justify-content: flex-start;
+    order: 2;
   }
 
-  .nav-user {
-    align-self: stretch;
-    padding-top: 0;
+  .nav-links {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 </style>

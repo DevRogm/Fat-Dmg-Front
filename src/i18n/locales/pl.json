@@ -44,9 +44,8 @@
     "stats": "Statystyki",
     "ranking": "Ranking generalny",
     "youtube": "Kanał YT",
-    "reports": "Zgłoszenia",
+    "faq": "FAQ",
     "support": "Wsparcie",
-    "followed": "Obserwowani",
     "profile": "Profil",
     "account": "Konto",
     "activation": "Aktywacja",
@@ -172,8 +171,9 @@
     "historyPages": "Strony historii eventów",
     "topBattles": "Najlepsze bitwy (TOP 100)",
     "topBattlesCaption": "Najlepsze bitwy",
-    "recentBattles": "Ostatnie 10 bitew",
-    "recentBattlesCaption": "Ostatnie bitwy gracza"
+    "recentBattles": "Ostatnie bitwy (max. 100)",
+    "recentBattlesCaption": "Ostatnie bitwy gracza",
+    "loginToFollow": "Zaloguj się, aby obserwować i porównywać graczy."
   },
   "news": {
     "title": "Aktualności",
@@ -225,13 +225,16 @@
     "active": "Aktywny",
     "inactive": "Nieaktywny",
     "inactiveNote": "Profil nie jest aktywny, więc nie możesz dołączać do eventów.",
-    "recent": "Ostatnie bitwy (max. 100)",
-    "battlesFailed": "Nie udało się pobrać bitew: {error}",
-    "noBattles": "Brak zapisanych bitew.",
-    "recentCaption": "Ostatnie bitwy"
+    "avatarAdd": "Dodaj avatar",
+    "avatarChange": "Zmień avatar",
+    "avatarRemove": "Usuń avatar",
+    "avatarChoose": "Wybierz plik avatara",
+    "avatarHint": "JPEG, PNG lub WebP, do 2 MB.",
+    "avatarBadFormat": "Dozwolone formaty: JPEG, PNG, WebP.",
+    "avatarTooBig": "Avatar może mieć maksymalnie 2 MB."
   },
   "reports": {
-    "title": "Zgłoszenia",
+    "title": "Zgłoś błąd lub uwagę",
     "intro": "Znalazłeś błąd w aplikacji albo masz uwagę? Opisz problem, a jeśli możesz, dołącz zrzut ekranu.",
     "thanks": "Dziękujemy! Zgłoszenie zostało wysłane.",
     "image": "Zdjęcie (opcjonalnie, do 5 MB)",
@@ -351,20 +354,55 @@
   },
   "followed": {
     "title": "Obserwowani gracze",
-    "add": "Dodaj do obserwowanych",
-    "addPlayer": "Dodaj gracza {nick} do obserwowanych",
-    "alreadyFollowed": "obserwujesz",
+    "follow": "Obserwuj",
+    "unfollow": "Przestań obserwować",
+    "unfollowPlayer": "Przestań obserwować gracza {nick}",
     "limitReached": "Możesz obserwować maksymalnie {max} graczy.",
-    "counter": "Obserwujesz {count} z {max} graczy",
-    "empty": "Nie obserwujesz jeszcze nikogo. Wyszukaj gracza i kliknij „+”, aby dodać go do obserwowanych (maks. {max}).",
+    "empty": "Nie obserwujesz jeszcze nikogo. Wyszukaj gracza i kliknij „Obserwuj” (maks. {max}).",
+    "listFailed": "Nie udało się pobrać obserwowanych graczy: {error}",
     "expand": "Rozwiń",
     "collapse": "Zwiń",
     "fullStats": "Pełne statystyki",
-    "remove": "Przestań obserwować",
-    "removePlayer": "Przestań obserwować gracza {nick}",
     "loadFailed": "Nie udało się pobrać bitew: {error}",
     "noBattles": "Ten gracz nie ma jeszcze zapisanych bitew.",
     "battlesCaption": "Ostatnie {count} bitew gracza {nick}",
     "image": "Zdjęcie czołgu"
+  },
+  "compare": {
+    "button": "Porównaj",
+    "hide": "Ukryj porównanie",
+    "title": "Porównanie najlepszych wyników wg tieru",
+    "tier": "Tier",
+    "tiersWon": "Wygrane tiery",
+    "caption": "Najlepsze wyniki na każdym tierze: {me} i {other}",
+    "loadFailed": "Nie udało się pobrać porównania: {error}",
+    "note": "Liczy się najlepszy wynik z bitew zapisanych w eventach FatDmg, na czołgach danego tieru. Lepszy wynik jest podświetlony.",
+    "avgDamage": "Średni damage",
+    "battles": "Zapisane bitwy",
+    "events": "Rozegrane eventy",
+    "bestPlace": "Najlepsze miejsce"
+  },
+  "faq": {
+    "title": "FAQ",
+    "questions": "Najczęstsze pytania",
+    "loginToReport": "{link}, aby wysłać zgłoszenie.",
+    "items": {
+      "activation": {
+        "q": "Jak aktywować profil?",
+        "a": "Po rejestracji wybierz w zakładce Aktywacja nick i konsolę. Aplikacja wylosuje czołg – rozegraj nim co najmniej jedną bitwę, a potem kliknij „Zweryfikuj”. Liczy się tylko bitwa rozegrana po rozpoczęciu aktywacji, a na weryfikację masz godzinę."
+      },
+      "follow": {
+        "q": "Jak obserwować innych graczy?",
+        "a": "Wyszukaj gracza w zakładce Statystyki i kliknij „Obserwuj”. Możesz obserwować maksymalnie 5 graczy. Obserwowani pojawiają się na dole Twoich statystyk w zwiniętych kartach, z ich ostatnimi bitwami."
+      },
+      "compare": {
+        "q": "Jak porównać się z innym graczem?",
+        "a": "Wyszukaj gracza w zakładce Statystyki i kliknij „Porównaj”. Zobaczysz tabelę najlepszych wyników na każdym tierze: Ty po lewej, drugi gracz po prawej."
+      },
+      "avatar": {
+        "q": "Jak ustawić avatar?",
+        "a": "Wejdź w zakładkę Profil i kliknij „Dodaj avatar”. Obsługiwane formaty to JPEG, PNG i WebP, do 2 MB. Avatar widać obok Twojego nicku w prawym górnym rogu."
+      }
+    }
   }
 }

@@ -28,11 +28,6 @@ const router = createRouter({
       props: true,
     },
     {
-      path: '/followed',
-      name: 'followed',
-      component: () => import('@/views/FollowedView.vue'),
-    },
-    {
       path: '/ranking',
       name: 'ranking',
       component: () => import('@/views/RankingView.vue'),
@@ -82,12 +77,8 @@ const router = createRouter({
       component: () => import('@/views/ResetPasswordView.vue'),
       props: true,
     },
-    {
-      path: '/reports',
-      name: 'reports',
-      component: () => import('@/views/ReportsView.vue'),
-      meta: { requiresAuth: true },
-    },
+    { path: '/faq', name: 'faq', component: () => import('@/views/FaqView.vue') },
+    { path: '/reports', redirect: { name: 'faq' } },
     {
       path: '/account',
       name: 'account',

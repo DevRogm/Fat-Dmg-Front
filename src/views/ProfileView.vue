@@ -1,28 +1,61 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import * as profilesApi from '@/api/profiles'
 import BestResultTile from '@/components/BestResultTile.vue'
+import PlayerAvatar from '@/components/PlayerAvatar.vue'
 import PlayerName from '@/components/PlayerName.vue'
-import TopScoresTable from '@/components/TopScoresTable.vue'
 import { useAuthStore } from '@/stores/auth'
 import { formatConsole } from '@/utils/format'
 
+const { t } = useI18n({ useScope: 'global' })
 const auth = useAuthStore()
 
 /** @type {import('vue').Ref<import('@/api/profiles').ProfileScore[]>} */
 const scores = ref([])
-/** @type {import('vue').Ref<import('@/api/profiles').ProfileScore[]>} */
-const recentBattles = ref([])
-const loadingBattles = ref(false)
-const battlesError = ref('')
 const loadingProfile = ref(!auth.profile)
 const profileError = ref('')
 
 const profile = computed(() => auth.profile)
 /** Najlepszy wynik gracza (endpoint zwraca wyniki posortowane malejąco). */
 const best = computed(() => scores.value[0] ?? null)
+
+// --- avatar
+const fileInput = ref(null)
+const avatarBusy = ref(false)
+const avatarError = ref('')
+
+async function onAvatarChange(event) {
+  const file = event.target.files?.[0]
+  event.target.value = '' // pozwala wybrać ten sam plik ponownie
+  if (!file) return
+  avatarError.value = ''
+  if (!profilesApi.AVATAR_TYPES.includes(file.type)) {
+    avatarError.value = t('profile.avatarBadFormat')
+    return
+  }
+  if (file.size > profilesApi.MAX_AVATAR_BYTES) {
+    avatarError.value = t('profile.avatarTooBig')
+    return
+  }
+  await saveAvatar(() => profilesApi.uploadAvatar(file))
+}
+
+async function saveAvatar(action) {
+  avatarBusy.value = true
+  avatarError.value = ''
+  try {
+    const updated = await action()
+    // Odpowiedź zawiera pełny profil – podmieniamy go w store (nagłówek też się odświeży).
+    auth.profile = { ...auth.profile, ...updated }
+  } catch (e) {
+    avatarError.value = e.fieldErrors?.avatar ?? e.message
+  } finally {
+    avatarBusy.value = false
+  }
+}
 
 async function loadProfile() {
   loadingProfile.value = true
@@ -36,27 +69,18 @@ async function loadProfile() {
   }
 }
 
-/**
- * Najlepsze wyniki służą tylko do wyznaczenia najlepszego wyniku (błąd nie psuje strony),
- * a ostatnie bitwy mają własny komunikat błędu.
- */
+/** Najlepsze wyniki służą tylko do wyznaczenia najlepszego wyniku (błąd nie psuje strony). */
 async function loadScores() {
   const id = profile.value?.id
   if (!id || !profile.value.is_active) {
     scores.value = []
-    recentBattles.value = []
-    battlesError.value = ''
     return
   }
-  loadingBattles.value = true
-  const [top, recent] = await Promise.allSettled([
-    profilesApi.getTopScores(id),
-    profilesApi.getRecentBattles(id),
-  ])
-  scores.value = top.status === 'fulfilled' ? top.value : []
-  recentBattles.value = recent.status === 'fulfilled' ? recent.value : []
-  battlesError.value = recent.status === 'rejected' ? recent.reason.message : ''
-  loadingBattles.value = false
+  try {
+    scores.value = await profilesApi.getTopScores(id)
+  } catch {
+    scores.value = []
+  }
 }
 
 onMounted(() => {
@@ -84,6 +108,45 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, {
 
     <template v-else-if="profile">
       <section class="panel summary">
+        <div class="avatar-box">
+          <PlayerAvatar :src="profile.avatar" :nickname="profile.nickname" :size="5" />
+          <div class="avatar-actions">
+            <input
+              ref="fileInput"
+              class="sr-only"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              :aria-label="$t('profile.avatarChoose')"
+              @change="onAvatarChange"
+            />
+            <button
+              class="btn btn-secondary btn-small"
+              type="button"
+              :disabled="avatarBusy"
+              @click="fileInput.click()"
+            >
+              {{
+                avatarBusy
+                  ? $t('common.saving')
+                  : profile.avatar
+                    ? $t('profile.avatarChange')
+                    : $t('profile.avatarAdd')
+              }}
+            </button>
+            <button
+              v-if="profile.avatar"
+              class="btn btn-secondary btn-small"
+              type="button"
+              :disabled="avatarBusy"
+              @click="saveAvatar(profilesApi.deleteAvatar)"
+            >
+              {{ $t('profile.avatarRemove') }}
+            </button>
+            <span class="muted">{{ $t('profile.avatarHint') }}</span>
+          </div>
+        </div>
+        <p v-if="avatarError" class="alert" role="alert">{{ avatarError }}</p>
+
         <dl class="details">
           <div>
             <dt>{{ $t('profile.nick') }}</dt>
@@ -121,21 +184,6 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, {
       </section>
 
       <section v-if="profile.is_active" class="panel">
-        <h2>{{ $t('profile.recent') }}</h2>
-        <p v-if="loadingBattles" class="muted">{{ $t('common.loading') }}</p>
-        <p v-else-if="battlesError" class="alert" role="alert">
-          {{ $t('profile.battlesFailed', { error: battlesError }) }}
-          <button class="btn btn-secondary btn-small" type="button" @click="loadScores">
-            {{ $t('common.retry') }}
-          </button>
-        </p>
-        <p v-else-if="recentBattles.length === 0" class="muted">
-          {{ $t('profile.noBattles') }}
-        </p>
-        <TopScoresTable v-else :scores="recentBattles" :caption="$t('profile.recentCaption')" />
-      </section>
-
-      <section v-if="profile.is_active" class="panel">
         <h2>{{ $t('achievements.title') }}</h2>
         <p class="badge-wip">{{ $t('common.wip') }}</p>
       </section>
@@ -161,6 +209,25 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+}
+
+.avatar-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.avatar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.summary > .alert {
+  margin-bottom: 1rem;
 }
 
 .details {

@@ -1,77 +1,77 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 
+import * as profilesApi from '@/api/profiles'
+import { useAuthStore } from '@/stores/auth'
+
 export const MAX_FOLLOWED = 5
-const STORAGE_KEY = 'fatdmg_followed'
 
-/**
- * @typedef {{ id: number, nickname: string|null, console: 'x'|'p'|null, collapsed: boolean }} FollowedPlayer
- */
-
-/** @returns {FollowedPlayer[]} */
-function loadFromStorage() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
-    if (!Array.isArray(raw)) return []
-    return raw
-      .filter((p) => p && Number.isInteger(p.id))
-      .slice(0, MAX_FOLLOWED)
-      .map((p) => ({
-        id: p.id,
-        nickname: typeof p.nickname === 'string' ? p.nickname : null,
-        console: p.console === 'x' || p.console === 'p' ? p.console : null,
-        collapsed: p.collapsed === true,
-      }))
-  } catch {
-    // localStorage niedostępny albo uszkodzone dane – zaczynamy od pustej listy
-    return []
-  }
-}
-
-/** Obserwowani gracze – zapisywani w przeglądarce (działa też bez logowania). */
+/** Obserwowani gracze zalogowanego użytkownika – źródłem prawdy jest backend. */
 export const useFollowedStore = defineStore('followed', () => {
-  /** @type {import('vue').Ref<FollowedPlayer[]>} */
-  const players = ref(loadFromStorage())
+  const auth = useAuthStore()
+
+  /** @type {import('vue').Ref<import('@/api/profiles').Profile[]>} */
+  const players = ref([])
+  const loading = ref(false)
+  const loaded = ref(false)
+  const error = ref('')
+  /** Id gracza, dla którego trwa dodawanie/usuwanie (blokuje podwójne kliknięcia). */
+  const pendingId = ref(null)
 
   const isFull = computed(() => players.value.length >= MAX_FOLLOWED)
-
-  watch(
-    players,
-    (value) => {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
-      } catch {
-        // localStorage niedostępny – lista działa do odświeżenia strony
-      }
-    },
-    { deep: true },
-  )
-
   const isFollowed = (id) => players.value.some((p) => p.id === id)
 
-  /**
-   * @param {import('@/api/profiles').Profile} profile
-   * @returns {boolean} czy dodano
-   */
-  function follow(profile) {
-    if (!profile || isFollowed(profile.id) || isFull.value) return false
-    players.value.push({
-      id: profile.id,
-      nickname: profile.nickname ?? null,
-      console: profile.console ?? null,
-      collapsed: false,
-    })
-    return true
+  function reset() {
+    players.value = []
+    loaded.value = false
+    loading.value = false
+    error.value = ''
   }
 
-  function unfollow(id) {
-    players.value = players.value.filter((p) => p.id !== id)
+  async function load(force = false) {
+    if (!auth.isAuthenticated || loading.value || (loaded.value && !force)) return
+    loading.value = true
+    error.value = ''
+    try {
+      players.value = await profilesApi.getFollowing()
+      loaded.value = true
+    } catch (e) {
+      error.value = e.message
+    } finally {
+      loading.value = false
+    }
   }
 
-  function toggleCollapsed(id) {
-    const player = players.value.find((p) => p.id === id)
-    if (player) player.collapsed = !player.collapsed
+  /** Rzuca ApiError (np. 400 przy limicie) – komunikat pochodzi z backendu. */
+  async function follow(profile) {
+    pendingId.value = profile.id
+    try {
+      const saved = await profilesApi.followProfile(profile.id)
+      if (!isFollowed(saved.id)) players.value.push(saved)
+    } finally {
+      pendingId.value = null
+    }
   }
 
-  return { players, isFull, isFollowed, follow, unfollow, toggleCollapsed }
+  async function unfollow(id) {
+    pendingId.value = id
+    try {
+      await profilesApi.unfollowProfile(id)
+      players.value = players.value.filter((p) => p.id !== id)
+    } finally {
+      pendingId.value = null
+    }
+  }
+
+  // Wylogowanie / zmiana konta czyści listę, a logowanie dociąga ją na nowo.
+  watch(
+    () => auth.profile?.id,
+    () => {
+      reset()
+      if (auth.profile) load()
+    },
+    { immediate: true },
+  )
+
+  return { players, loading, loaded, error, pendingId, isFull, isFollowed, load, follow, unfollow }
 })

@@ -5,19 +5,23 @@ import { RouterLink, useRouter } from 'vue-router'
 
 import * as profilesApi from '@/api/profiles'
 import BestResultTile from '@/components/BestResultTile.vue'
+import CompareTable from '@/components/CompareTable.vue'
+import FollowedPlayerCard from '@/components/FollowedPlayerCard.vue'
 import PaginationBar from '@/components/PaginationBar.vue'
+import PlayerAvatar from '@/components/PlayerAvatar.vue'
 import PlayerName from '@/components/PlayerName.vue'
 import PlayerSearch from '@/components/PlayerSearch.vue'
 import TankBadge from '@/components/TankBadge.vue'
 import TopScoresTable from '@/components/TopScoresTable.vue'
 import { usePagination } from '@/composables/usePagination'
 import { useAuthStore } from '@/stores/auth'
+import { MAX_FOLLOWED, useFollowedStore } from '@/stores/followed'
 import { formatConsole, formatNumber, formatTankType, formatTier } from '@/utils/format'
 
 const { t } = useI18n({ useScope: 'global' })
 const TOP_BATTLES_LIMIT = 100
 const EVENTS_PER_PAGE = 5
-const RECENT_BATTLES_LIMIT = 10
+const RECENT_BATTLES_LIMIT = 100
 
 const props = defineProps({
   /** Z adresu /stats/:id; brak = bez wybranego gracza. */
@@ -25,6 +29,7 @@ const props = defineProps({
 })
 
 const auth = useAuthStore()
+const followed = useFollowedStore()
 const router = useRouter()
 
 /** @type {import('vue').Ref<{ profile: import('@/api/profiles').Profile, summary: import('@/api/profiles').ProfileStatsSummary, events: import('@/api/profiles').ProfileEventResult[] }|null>} */
@@ -34,11 +39,15 @@ const recentBattles = ref([])
 const loading = ref(false)
 const error = ref('')
 const notFound = ref(false)
+const comparing = ref(false)
+const actionError = ref('')
 
 let requestId = 0
 
 async function load(id) {
   const current = ++requestId
+  comparing.value = false
+  actionError.value = ''
   loading.value = true
   error.value = ''
   notFound.value = false
@@ -85,6 +94,31 @@ watch(
 
 const isMe = computed(() => !!stats.value && stats.value.profile.id === auth.profile?.id)
 const summary = computed(() => stats.value?.summary ?? null)
+
+/** Obserwowanie i porównywanie dotyczy innych graczy i wymaga zalogowania. */
+const canInteract = computed(() => !!stats.value && !isMe.value && auth.isAuthenticated)
+const isFollowing = computed(() => !!stats.value && followed.isFollowed(stats.value.profile.id))
+const followPending = computed(() => followed.pendingId === stats.value?.profile.id)
+
+async function toggleFollow() {
+  const profile = stats.value.profile
+  actionError.value = ''
+  try {
+    if (isFollowing.value) await followed.unfollow(profile.id)
+    else await followed.follow(profile)
+  } catch (e) {
+    actionError.value = e.message
+  }
+}
+
+async function removeFollowed(id) {
+  actionError.value = ''
+  try {
+    await followed.unfollow(id)
+  } catch (e) {
+    actionError.value = e.message
+  }
+}
 
 const eventsPager = usePagination(() => stats.value?.events ?? [], EVENTS_PER_PAGE)
 
@@ -154,6 +188,7 @@ function placeLabel(row) {
 
     <template v-else-if="stats">
       <header class="player">
+        <PlayerAvatar :src="stats.profile.avatar" :nickname="stats.profile.nickname" :size="3" />
         <h2>
           <PlayerName
             :nickname="stats.profile.nickname"
@@ -164,7 +199,47 @@ function placeLabel(row) {
         <span v-if="stats.profile.console" class="muted">
           {{ formatConsole(stats.profile.console) }}
         </span>
+
+        <div v-if="canInteract" class="player-actions">
+          <button
+            class="btn btn-small"
+            :class="{ 'btn-secondary': isFollowing }"
+            type="button"
+            :aria-pressed="isFollowing"
+            :disabled="followPending || (!isFollowing && followed.isFull)"
+            :title="
+              !isFollowing && followed.isFull
+                ? $t('followed.limitReached', { max: MAX_FOLLOWED })
+                : undefined
+            "
+            @click="toggleFollow"
+          >
+            {{ isFollowing ? $t('followed.unfollow') : $t('followed.follow') }}
+          </button>
+          <button
+            class="btn btn-small btn-secondary"
+            type="button"
+            :aria-pressed="comparing"
+            @click="comparing = !comparing"
+          >
+            {{ comparing ? $t('compare.hide') : $t('compare.button') }}
+          </button>
+        </div>
+        <p v-else-if="!isMe && !auth.isAuthenticated" class="muted player-hint">
+          {{ $t('stats.loginToFollow') }}
+        </p>
       </header>
+
+      <p v-if="actionError" class="alert" role="alert">{{ actionError }}</p>
+      <p v-if="canInteract && !isFollowing && followed.isFull" class="muted">
+        {{ $t('followed.limitReached', { max: MAX_FOLLOWED }) }}
+      </p>
+
+      <CompareTable
+        v-if="comparing && canInteract && auth.profile"
+        :me="auth.profile"
+        :other="stats.profile"
+      />
 
       <p v-if="summary.events_played === 0" class="muted">
         {{ isMe ? $t('stats.noEventsMe') : $t('stats.noEventsOther') }}
@@ -192,11 +267,7 @@ function placeLabel(row) {
 
         <section v-if="recentBattles.length" class="panel recent">
           <h2>{{ $t('stats.recentBattles') }}</h2>
-          <TopScoresTable
-            :scores="recentBattles"
-            :ranked="false"
-            :caption="$t('stats.recentBattlesCaption')"
-          />
+          <TopScoresTable :scores="recentBattles" :caption="$t('stats.recentBattlesCaption')" />
         </section>
 
         <section class="panel">
@@ -256,6 +327,33 @@ function placeLabel(row) {
           <TopScoresTable :scores="topBattles" :caption="$t('stats.topBattlesCaption')" />
         </section>
       </template>
+
+      <section v-if="isMe" class="followed" :aria-label="$t('followed.title')">
+        <h2>
+          {{ $t('followed.title') }}
+          <span class="muted count">{{ followed.players.length }}/{{ MAX_FOLLOWED }}</span>
+        </h2>
+        <p v-if="followed.error" class="alert" role="alert">
+          {{ $t('followed.listFailed', { error: followed.error }) }}
+          <button class="btn btn-secondary btn-small" type="button" @click="followed.load(true)">
+            {{ $t('common.retry') }}
+          </button>
+        </p>
+        <p v-else-if="!followed.loaded" class="muted">{{ $t('common.loading') }}</p>
+        <p v-else-if="followed.players.length === 0" class="muted">
+          {{ $t('followed.empty', { max: MAX_FOLLOWED }) }}
+        </p>
+        <div v-else class="followed-list">
+          <FollowedPlayerCard
+            v-for="player in followed.players"
+            :key="player.id"
+            :player="player"
+            :me="auth.profile"
+            :busy="followed.pendingId === player.id"
+            @remove="removeFollowed(player.id)"
+          />
+        </div>
+      </section>
     </template>
   </div>
 </template>
@@ -282,9 +380,40 @@ function placeLabel(row) {
   gap: 0.25rem 0.75rem;
 }
 
+.player {
+  align-items: center;
+}
+
 .player h2 {
   margin: 0;
   font-size: 1.5rem;
+}
+
+.player-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.player-hint {
+  margin-left: auto;
+}
+
+.followed h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+}
+
+.followed .count {
+  margin-left: 0.4rem;
+  font-weight: 400;
+}
+
+.followed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 
 .tiles {
@@ -387,7 +516,7 @@ function placeLabel(row) {
 /* Ostatnie bitwy na górze, wyśrodkowane – tabela z 5 kolumnami nie potrzebuje pełnej szerokości. */
 .recent {
   width: 100%;
-  max-width: 52rem;
+  max-width: 56rem;
   margin-inline: auto;
 }
 </style>
