@@ -187,7 +187,8 @@
     "watch": "Watch on YouTube: {title}",
     "video": "video",
     "videoFallback": "YouTube video",
-    "pages": "Video pages"
+    "pages": "Video pages",
+    "link": "FatDmg on YouTube"
   },
   "achievements": {
     "title": "Achievements",
@@ -376,11 +377,12 @@
     "tiersWon": "Tiers won",
     "caption": "Best results on each tier: {me} and {other}",
     "loadFailed": "Could not load the comparison: {error}",
-    "note": "Based on the best result from battles recorded in FatDmg events, on tanks of the given tier. The better result is highlighted.",
+    "note": "Based on the best result from battles recorded in FatDmg events, on tanks of the given tier. The better result is highlighted. In brackets: the event and the place taken in it.",
     "avgDamage": "Average damage",
     "battles": "Recorded battles",
     "events": "Events played",
-    "bestPlace": "Best place"
+    "bestPlace": "Best place",
+    "ongoing": "ongoing"
   },
   "faq": {
     "title": "FAQ",
@@ -403,6 +405,7 @@
         "q": "How do I set an avatar?",
         "a": "Open the Profile tab and click “Add avatar”. Supported formats are JPEG, PNG and WebP, up to 2 MB. Your avatar is shown next to your nickname in the top right corner."
       }
-    }
+    },
+    "youtube": "Videos, guides and news are on our YouTube channel:"
   }
 }

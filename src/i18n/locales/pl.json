@@ -187,7 +187,8 @@
     "watch": "Obejrzyj na YouTube: {title}",
     "video": "film",
     "videoFallback": "Film z YouTube",
-    "pages": "Strony filmów"
+    "pages": "Strony filmów",
+    "link": "FatDmg na YouTube"
   },
   "achievements": {
     "title": "Osiągnięcia",
@@ -376,11 +377,12 @@
     "tiersWon": "Wygrane tiery",
     "caption": "Najlepsze wyniki na każdym tierze: {me} i {other}",
     "loadFailed": "Nie udało się pobrać porównania: {error}",
-    "note": "Liczy się najlepszy wynik z bitew zapisanych w eventach FatDmg, na czołgach danego tieru. Lepszy wynik jest podświetlony.",
+    "note": "Liczy się najlepszy wynik z bitew zapisanych w eventach FatDmg, na czołgach danego tieru. Lepszy wynik jest podświetlony. W nawiasie: event i zajęte w nim miejsce.",
     "avgDamage": "Średni damage",
     "battles": "Zapisane bitwy",
     "events": "Rozegrane eventy",
-    "bestPlace": "Najlepsze miejsce"
+    "bestPlace": "Najlepsze miejsce",
+    "ongoing": "trwa"
   },
   "faq": {
     "title": "FAQ",
@@ -403,6 +405,7 @@
         "q": "Jak ustawić avatar?",
         "a": "Wejdź w zakładkę Profil i kliknij „Dodaj avatar”. Obsługiwane formaty to JPEG, PNG i WebP, do 2 MB. Avatar widać obok Twojego nicku w prawym górnym rogu."
       }
-    }
+    },
+    "youtube": "Filmy, poradniki i nowości znajdziesz na naszym kanale YouTube:"
   }
 }

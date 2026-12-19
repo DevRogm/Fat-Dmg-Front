@@ -1,6 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 
+import { RouterLink } from 'vue-router'
+
 import * as profilesApi from '@/api/profiles'
 import PlayerAvatar from '@/components/PlayerAvatar.vue'
 import PlayerName from '@/components/PlayerName.vue'
@@ -54,6 +56,20 @@ async function load() {
 }
 
 watch(() => [props.me.id, props.other.id], load, { immediate: true })
+
+/** „(Event, #2)” – miejsce znamy dopiero po zakończeniu eventu, w trwającym pokazujemy „trwa”. */
+function eventSuffix(row) {
+  if (!row.is_finished) return `, ${t('compare.ongoing')}`
+  return row.place != null ? `, #${row.place}` : ''
+}
+
+/** Pełny tekst do dymku (gdy nazwa eventu zostanie przycięta wielokropkiem). */
+function eventLabel(row) {
+  const parts = [row.event]
+  if (!row.is_finished) parts.push(t('compare.ongoing'))
+  else if (row.place != null) parts.push(`#${row.place}`)
+  return `(${parts.join(', ')})`
+}
 
 /** Zwycięzca wiersza: 'left' | 'right' | null (remis albo brak danych po obu stronach). */
 function pick(l, r, lowerIsBetter = false) {
@@ -186,11 +202,27 @@ const score = computed(() => ({
               </div>
             </td>
             <td class="dmg left" :class="{ win: row.winner === 'left' }">
-              {{ row.left ? formatNumber(row.left.damage) : '—' }}
+              <div class="dmg-cell">
+                <span v-if="row.left" class="ev" :title="eventLabel(row.left)"
+                  >(<RouterLink :to="{ name: 'event-detail', params: { id: row.left.event_id } }">{{
+                    row.left.event
+                  }}</RouterLink
+                  >{{ eventSuffix(row.left) }})</span
+                >
+                <span class="dmg-num">{{ row.left ? formatNumber(row.left.damage) : '—' }}</span>
+              </div>
             </td>
             <th scope="row" class="tier-col">{{ formatTier(row.tier) }}</th>
             <td class="dmg right" :class="{ win: row.winner === 'right' }">
-              {{ row.right ? formatNumber(row.right.damage) : '—' }}
+              <div class="dmg-cell">
+                <span class="dmg-num">{{ row.right ? formatNumber(row.right.damage) : '—' }}</span>
+                <span v-if="row.right" class="ev" :title="eventLabel(row.right)"
+                  >(<RouterLink
+                    :to="{ name: 'event-detail', params: { id: row.right.event_id } }"
+                    >{{ row.right.event }}</RouterLink
+                  >{{ eventSuffix(row.right) }})</span
+                >
+              </div>
             </td>
             <td class="tank right" :class="{ win: row.winner === 'right' }">
               <div v-if="row.right" class="tank-cell right-cell">
@@ -218,20 +250,60 @@ const score = computed(() => ({
 <style scoped>
 /* Stałe, symetryczne kolumny: środkowa (tiery) leży dokładnie na środku tabeli. */
 .table {
-  min-width: 46rem;
+  min-width: 54rem;
   table-layout: fixed;
 }
 
 .c-tank {
-  width: 28%;
+  width: 22%;
 }
 
 .c-dmg {
-  width: 14.5%;
+  width: 20.5%;
 }
 
 .c-mid {
   width: 15%;
+}
+
+.dmg-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.dmg.left .dmg-cell {
+  justify-content: flex-end;
+}
+
+.dmg-num {
+  flex: none;
+}
+
+/* Event i miejsce w nawiasie – przycinane wielokropkiem, pełny tekst w dymku. */
+.ev {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ev a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+}
+
+.ev a:hover,
+.ev a:focus-visible {
+  color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
 .mid-empty {

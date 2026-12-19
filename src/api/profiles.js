@@ -63,7 +63,8 @@ export const searchProfiles = (query) =>
 export const getProfileStats = (profileId) => request(`profiles/${profileId}/stats/`)
 
 /**
- * @typedef {{ tier: number, event_id: number, event: string, tank: Tank, damage: number,
+ * @typedef {{ tier: number, event_id: number, event: string, is_finished: boolean,
+ *   place: number|null, tank: Tank, damage: number,
  *   damage_date: string|null }} TierBest
  */
 

@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 
 import * as reportsApi from '@/api/reports'
 import FormField from '@/components/FormField.vue'
+import YoutubeLink from '@/components/YoutubeLink.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n({ useScope: 'global' })
@@ -90,6 +91,10 @@ async function submit() {
           <p>{{ $t(`faq.items.${id}.a`) }}</p>
         </details>
       </div>
+      <p class="yt-note">
+        {{ $t('faq.youtube') }}
+        <YoutubeLink :label="false" />
+      </p>
     </section>
 
     <section class="panel report" aria-labelledby="faq-report">
@@ -183,6 +188,14 @@ async function submit() {
 
 .report h2 {
   margin: 0;
+}
+
+.yt-note {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem !important;
+  color: var(--text-muted);
 }
 
 .items {

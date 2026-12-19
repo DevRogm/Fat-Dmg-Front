@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import * as profilesApi from '@/api/profiles'
@@ -49,6 +49,18 @@ function toggle() {
   if (open.value && !loaded.value && !loading.value) load()
 }
 
+/** Porównanie należy do karty: włączenie rozwija kartę, a zwinięcie karty chowa też porównanie. */
+const compareVisible = computed(() => comparing.value && open.value)
+
+function toggleCompare() {
+  if (compareVisible.value) {
+    comparing.value = false
+    return
+  }
+  comparing.value = true
+  if (!open.value) toggle()
+}
+
 const bodyId = `followed-${props.player.id}`
 </script>
 
@@ -86,10 +98,10 @@ const bodyId = `followed-${props.player.id}`
           v-if="me"
           class="btn btn-secondary btn-small"
           type="button"
-          :aria-pressed="comparing"
-          @click="comparing = !comparing"
+          :aria-pressed="compareVisible"
+          @click="toggleCompare"
         >
-          {{ comparing ? $t('compare.hide') : $t('compare.button') }}
+          {{ compareVisible ? $t('compare.hide') : $t('compare.button') }}
         </button>
         <button
           class="btn btn-secondary btn-small"
@@ -103,7 +115,7 @@ const bodyId = `followed-${props.player.id}`
       </div>
     </header>
 
-    <div v-if="comparing && me" class="compare-wrap">
+    <div v-if="comparing && me" v-show="open" class="compare-wrap">
       <CompareTable :me="me" :other="player" />
     </div>
 
