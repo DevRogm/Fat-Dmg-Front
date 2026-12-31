@@ -27,7 +27,6 @@ const style = computed(() => ({
   display: inline-block;
   flex: none;
   object-fit: cover;
-  border-radius: 50%;
   vertical-align: middle;
 }
 
@@ -36,7 +35,7 @@ const style = computed(() => ({
   place-items: center;
   font-weight: 700;
   line-height: 1;
-  color: var(--text-muted);
-  background: var(--border);
+  color: var(--text);
+  background: #454a37;
 }
 </style>

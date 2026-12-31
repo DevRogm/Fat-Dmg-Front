@@ -48,7 +48,7 @@ async function join() {
     <template v-if="showJoin">
       <button
         v-if="auth.isAuthenticated && auth.isActive"
-        class="btn"
+        class="btn btn-cta"
         type="button"
         :disabled="joining"
         @click="join"
@@ -68,13 +68,13 @@ async function join() {
         </template>
       </i18n-t>
 
-      <i18n-t v-else keypath="common.toJoin" scope="global" tag="p" class="muted">
-        <template #link>
-          <RouterLink :to="{ name: 'login', query: { redirect: route.fullPath } }">
-            {{ $t('common.logIn') }}
-          </RouterLink>
-        </template>
-      </i18n-t>
+      <RouterLink
+        v-else
+        class="btn btn-cta"
+        :to="{ name: 'login', query: { redirect: route.fullPath } }"
+      >
+        {{ $t('eventJoin.join') }}
+      </RouterLink>
     </template>
 
     <p v-if="error" class="alert" role="alert">{{ error }}</p>

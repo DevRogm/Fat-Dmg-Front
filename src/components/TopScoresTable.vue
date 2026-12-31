@@ -33,7 +33,7 @@ const pager = usePagination(() => props.scores, props.perPage)
             <th v-if="ranked" scope="col" class="num">#</th>
             <th scope="col" class="num">Damage</th>
             <th scope="col">{{ $t('common.tank') }}</th>
-            <th v-if="showEvent" scope="col">Event</th>
+            <th v-if="showEvent" scope="col">{{ $t('stats.colEvent') }}</th>
             <th scope="col">{{ $t('common.date') }}</th>
           </tr>
         </thead>
@@ -42,11 +42,11 @@ const pager = usePagination(() => props.scores, props.perPage)
             v-for="(score, index) in pager.items.value"
             :key="`${score.event_id}-${score.tank.tank_id}-${pager.offset.value + index}`"
           >
-            <td v-if="ranked" class="num muted">{{ pager.offset.value + index + 1 }}</td>
+            <td v-if="ranked" class="num place">{{ pager.offset.value + index + 1 }}</td>
             <td class="num damage">{{ formatNumber(score.damage) }}</td>
             <td><TankBadge :tank="score.tank" /></td>
             <td v-if="showEvent">{{ score.event }}</td>
-            <td class="date">{{ formatDateTime(score.damage_date) }}</td>
+            <td class="date muted">{{ formatDateTime(score.damage_date) }}</td>
           </tr>
         </tbody>
       </table>
@@ -61,40 +61,23 @@ const pager = usePagination(() => props.scores, props.perPage)
 </template>
 
 <style scoped>
-.table-wrap {
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-.table th,
-.table td {
-  padding: 0.4rem 0.5rem;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-}
-
-.table th {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.table .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.damage {
+.place {
   font-weight: 700;
+  color: var(--text-muted);
 }
 
 .date {
-  white-space: nowrap;
+  line-height: 1.3;
+}
+
+@media (max-width: 40rem) {
+  .table td {
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .table .damage {
+    font-size: 1.0625rem;
+  }
 }
 </style>

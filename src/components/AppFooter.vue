@@ -1,31 +1,36 @@
 <script setup>
+import logo from '@/assets/logo.webp'
 import YoutubeLink from '@/components/YoutubeLink.vue'
 </script>
 
 <template>
   <footer class="footer">
     <div class="container footer-inner">
+      <img :src="logo" alt="" class="footer-logo" />
       <YoutubeLink />
     </div>
   </footer>
 </template>
 
 <style scoped>
-/* Przyklejona do dolnej krawędzi okna: zostaje na miejscu przy przewijaniu,
-   a na końcu strony nie zasłania treści (sticky, nie fixed). */
+/* Na krótkich stronach stopka i tak leży na dole okna: .main w App.vue wypełnia resztę wysokości. */
 .footer {
-  position: sticky;
-  bottom: 0;
-  z-index: 10;
-  background: var(--surface);
+  background: #0f110f;
   border-top: 1px solid var(--border);
 }
 
 .footer-inner {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding-block: 0.4rem;
-  font-size: 0.875rem;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.1rem;
+  font-size: 0.9375rem;
+}
+
+.footer-logo {
+  display: block;
+  width: auto;
+  height: 5.25rem;
 }
 </style>

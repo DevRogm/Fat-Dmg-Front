@@ -4,10 +4,10 @@ import { RouterLink } from 'vue-router'
 
 import * as eventsApi from '@/api/events'
 import BattleList from '@/components/BattleList.vue'
-import EventInfoCard from '@/components/EventInfoCard.vue'
-import EventJoin from '@/components/EventJoin.vue'
+import EventHero from '@/components/EventHero.vue'
 import LeaderboardTable from '@/components/LeaderboardTable.vue'
 import MyScoreCard from '@/components/MyScoreCard.vue'
+import PageBand from '@/components/PageBand.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const POLL_INTERVAL_MS = 60_000
@@ -82,58 +82,66 @@ const myRow = computed(() => (myIndex.value >= 0 ? leaderboard.value[myIndex.val
 const myPosition = computed(() =>
   myIndex.value >= 0 && myRow.value?.best_damage != null ? myIndex.value + 1 : null,
 )
+/** Ile brakuje do wyniku z trzeciego miejsca; null, gdy gracz już jest na podium. */
+const toPodium = computed(() => {
+  if (!myPosition.value || myPosition.value <= 3) return null
+  const gap = leaderboard.value[2].best_damage - myRow.value.best_damage
+  return gap > 0 ? gap : null
+})
 </script>
 
 <template>
-  <div v-if="loading" class="muted">{{ $t('common.loading') }}</div>
+  <div v-if="loading" class="container page muted">{{ $t('common.loading') }}</div>
 
   <template v-else>
-    <p v-if="loadError" class="alert" role="alert">
-      {{ $t('home.loadFailed', { error: loadError }) }}
-      <button class="btn btn-secondary btn-small" type="button" @click="reload">
-        {{ $t('common.retry') }}
-      </button>
-    </p>
+    <EventHero v-if="event" :event="event" :participating="!!myRow" @joined="onJoined" />
+    <PageBand v-else :title="$t('eventInfo.current')" />
 
-    <div class="home-grid" :class="{ single: !event }">
-      <div class="area-left side">
-        <EventInfoCard :event="event">
-          <template #empty>
-            <p>
-              <RouterLink :to="{ name: 'events' }">{{ $t('home.seePrevious') }}</RouterLink>
-            </p>
-          </template>
-          <template #footer>
-            <EventJoin :event="event" :participating="!!myRow" @joined="onJoined" />
-          </template>
-        </EventInfoCard>
-
-        <MyScoreCard
-          v-if="event"
-          :status="status"
-          :row="myRow"
-          :position="myPosition"
-          :participants="leaderboard.length"
-        />
-      </div>
+    <div class="container page">
+      <p v-if="loadError" class="alert" role="alert">
+        {{ $t('home.loadFailed', { error: loadError }) }}
+        <button class="btn btn-secondary btn-small" type="button" @click="reload">
+          {{ $t('common.retry') }}
+        </button>
+      </p>
 
       <!-- Tabela, wynik i bitwy mają sens tylko wtedy, gdy trwa event -->
-      <template v-if="event">
-        <div class="area-board">
-          <LeaderboardTable :rows="leaderboard" :highlight-profile-id="myProfileId" :page-size="12" pad-rows />
-        </div>
+      <div v-if="event" class="columns">
+        <LeaderboardTable
+          :rows="leaderboard"
+          :highlight-profile-id="myProfileId"
+          :page-size="12"
+          pad-rows
+        />
 
-        <div class="area-battles side">
-          <section v-if="status === 'active'" class="panel">
+        <div class="columns-side">
+          <MyScoreCard
+            :status="status"
+            :row="myRow"
+            :position="myPosition"
+            :participants="leaderboard.length"
+            :to-podium="toPodium"
+          />
+
+          <section v-if="status === 'active'">
             <h2>{{ $t('home.myBattles') }}</h2>
             <BattleList :battles="battles.mine" />
           </section>
 
-          <section class="panel">
+          <section>
             <h2>{{ $t('home.othersBattles') }}</h2>
             <BattleList :battles="battles.others" show-nickname />
           </section>
+
+          <RouterLink :to="{ name: 'event-detail', params: { id: event.id } }">
+            {{ $t('eventInfo.details') }}
+          </RouterLink>
         </div>
+      </div>
+
+      <template v-else-if="!loadError">
+        <p>{{ $t('eventInfo.none') }}</p>
+        <RouterLink class="btn" :to="{ name: 'events' }">{{ $t('home.seePrevious') }}</RouterLink>
       </template>
     </div>
   </template>
@@ -146,54 +154,5 @@ const myPosition = computed(() =>
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 1rem;
-}
-
-.home-grid {
-  display: grid;
-  gap: 1rem;
-  grid-template-areas:
-    'left'
-    'board'
-    'battles';
-}
-
-.area-left {
-  grid-area: left;
-}
-.area-board {
-  grid-area: board;
-  display: flex;
-}
-
-/* Tabela wypełnia całą wysokość kolumny, więc ramki są równo z lewą i prawą stroną. */
-.area-board > .panel {
-  flex: 1;
-  min-width: 0;
-}
-.area-battles {
-  grid-area: battles;
-}
-
-@media (min-width: 64rem) {
-  .home-grid {
-    grid-template-columns: minmax(14rem, 0.7fr) minmax(0, 1.5fr) minmax(18rem, 1.2fr);
-    grid-template-areas: 'left board battles';
-  }
-}
-
-.home-grid.single {
-  grid-template-columns: minmax(0, 36rem);
-  grid-template-areas: 'left';
-  justify-content: center;
-}
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-/* Ostatni panel w bocznej kolumnie dociąga się do dołu. */
-.side > .panel:last-child {
-  flex: 1;
 }
 </style>

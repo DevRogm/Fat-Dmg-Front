@@ -41,6 +41,9 @@ const truncated = computed(
 const fillerCount = computed(() =>
   props.padRows && paged.value ? Math.max(0, props.pageSize - visibleRows.value.length) : 0,
 )
+const placeOf = (row, index) => row.place ?? offset.value + index + 1
+/** Pierwsza trójka ma większe wiersze. */
+const isPodium = (row, index) => row.best_damage != null && placeOf(row, index) <= 3
 const rangeEnd = computed(() => Math.min(offset.value + props.pageSize, props.rows.length))
 
 // Dane odświeżają się w tle (może ubyć uczestników) – nie zostajemy za ostatnią stroną.
@@ -58,7 +61,7 @@ const caption = computed(() => {
 </script>
 
 <template>
-  <section class="panel board">
+  <section class="board">
     <div class="head">
       <h2>{{ title || $t('leaderboard.title') }}</h2>
       <ul class="legend" :aria-label="$t('leaderboard.legend')">
@@ -89,10 +92,14 @@ const caption = computed(() => {
             <tr
               v-for="(row, index) in visibleRows"
               :key="row.profile_id"
-              :class="{ me: row.profile_id === highlightProfileId }"
+              :class="{
+                me: row.profile_id === highlightProfileId,
+                podium: isPodium(row, index),
+                first: isPodium(row, index) && placeOf(row, index) === 1,
+              }"
             >
               <td class="num place">
-                {{ row.best_damage == null ? '—' : (row.place ?? offset + index + 1) }}
+                {{ row.best_damage == null ? '—' : placeOf(row, index) }}
               </td>
               <td class="nickname">
                 <PlayerLink
@@ -127,7 +134,7 @@ const caption = computed(() => {
             :disabled="page <= 1"
             @click="page--"
           >
-            ← {{ $t('leaderboard.prev') }}
+            {{ $t('leaderboard.prev') }}
           </button>
           <span class="muted">{{ $t('common.pageOf', { page, count: pageCount }) }}</span>
           <button
@@ -136,7 +143,7 @@ const caption = computed(() => {
             :disabled="page >= pageCount"
             @click="page++"
           >
-            {{ $t('leaderboard.next') }} →
+            {{ $t('leaderboard.next') }}
           </button>
         </div>
       </nav>
@@ -145,32 +152,25 @@ const caption = computed(() => {
 </template>
 
 <style scoped>
-.board {
-  display: flex;
-  flex-direction: column;
-}
-
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 0.25rem 1rem;
-  margin-bottom: 0.75rem;
 }
 
 .head h2 {
-  margin: 0;
+  margin-bottom: 0.25rem;
 }
 
 /* Legenda: te same kolory co podkreślenie nicku (PlayerName). */
 .legend {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  gap: 1rem;
   margin: 0;
   padding: 0;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--text-muted);
   list-style: none;
 }
@@ -178,14 +178,12 @@ const caption = computed(() => {
 .legend li {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .swatch {
-  display: inline-block;
-  width: 1.25rem;
-  height: 0.2rem;
-  border-radius: 1px;
+  width: 0.9rem;
+  height: 3px;
 }
 
 .swatch.xbox {
@@ -196,40 +194,19 @@ const caption = computed(() => {
   background: var(--console-playstation);
 }
 
-.table-wrap {
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-.table th,
-.table td {
-  padding: 0.4rem 0.5rem;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-}
-
-.table th {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.table .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Każdy wiersz ma dokładnie tę samą wysokość – z wynikiem (zdjęcie czołgu) i bez.
-   Wysokość zadajemy komórce, a zawartość jest niższa od niej (czołg 1.75rem). */
+/* Stała wysokość wierszy – z wynikiem (zdjęcie czołgu) i bez. */
 .table tbody td {
-  height: 2.75rem;
+  height: 2.5625rem;
   padding-block: 0;
+}
+
+.table .podium td {
+  height: 3.125rem;
+  background: var(--surface);
+}
+
+.table .me td {
+  background: var(--highlight);
 }
 
 /* Czołg jako blok (a nie inline-flex): inaczej o wysokości wiersza decydowałaby linia
@@ -239,19 +216,19 @@ const caption = computed(() => {
 }
 
 .col-place {
-  width: 3rem;
+  width: 3.6rem;
 }
 
 .col-damage {
-  width: 6.5rem;
+  width: 7.5rem;
 }
 
 .col-player {
-  width: 38%;
+  width: 50%;
 }
 
 .col-tank {
-  width: 62%;
+  width: 50%;
 }
 
 /* max-width: 0 + overflow pozwala uciąć zbyt długi tekst wielokropkiem zamiast
@@ -265,19 +242,34 @@ const caption = computed(() => {
 }
 
 .place {
+  font-weight: 700;
   color: var(--text-muted);
+}
+
+.me .place {
+  color: var(--text);
 }
 
 .nickname {
   font-weight: 600;
 }
 
-.damage {
-  font-weight: 700;
+.table .podium .place,
+.table .podium .damage {
+  font-family: var(--font-display);
+  font-size: 1.8125rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text);
 }
 
-.me {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+.table .podium .place {
+  font-size: 2rem;
+}
+
+.table .first .place,
+.table .first .damage {
+  color: var(--accent);
 }
 
 .more {
@@ -290,8 +282,7 @@ const caption = computed(() => {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  padding-top: 0.75rem;
-  margin-top: auto;
+  padding-top: 1rem;
 }
 
 .pager p {
@@ -300,7 +291,22 @@ const caption = computed(() => {
 
 .pager-buttons {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem 0.75rem;
+}
+
+@media (max-width: 40rem) {
+  .col-place {
+    width: 2.25rem;
+  }
+
+  .col-damage {
+    width: 4.9rem;
+  }
+
+  .table .podium .damage {
+    font-size: 1.6875rem;
+  }
 }
 </style>

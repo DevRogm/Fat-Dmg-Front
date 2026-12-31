@@ -31,12 +31,17 @@ const consoleName = computed(() => (props.consoleType ? formatConsole(props.cons
 </template>
 
 <style scoped>
+/* Nick zawsze w oryginalnej pisowni, także w nagłówkach pisanych wersalikami. */
+.player-name {
+  text-transform: none;
+}
+
 /* Konsolę oznacza kolor podkreślenia nicku – bez pisania przedrostka. */
 .xbox,
 .playstation {
   text-decoration-line: underline;
   text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.3em;
 }
 
 .xbox {

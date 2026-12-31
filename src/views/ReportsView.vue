@@ -147,7 +147,7 @@ textarea {
   margin: 0;
   padding: 0.6rem 0.75rem;
   font-size: 0.875rem;
-  color: #15803d;
+  color: var(--ok);
   border: 1px solid currentColor;
   border-radius: var(--radius);
 }

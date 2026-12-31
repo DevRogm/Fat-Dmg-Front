@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 
+import PageBand from '@/components/PageBand.vue'
 import PaginationBar from '@/components/PaginationBar.vue'
 import * as youtubeApi from '@/api/youtube'
 import { formatDateTime } from '@/utils/format'
@@ -35,9 +36,9 @@ onMounted(() => load(1))
 </script>
 
 <template>
-  <section class="youtube container">
-    <h1>{{ $t('youtube.title') }}</h1>
+  <PageBand :title="$t('youtube.title')" />
 
+  <section class="youtube container page">
     <p v-if="error" class="alert" role="alert">
       {{ error }}
       <button class="btn btn-secondary btn-small" type="button" @click="load()">
@@ -49,7 +50,7 @@ onMounted(() => load(1))
 
     <template v-else>
       <div class="grid">
-        <article v-for="video in videos" :key="video.id" class="panel video">
+        <article v-for="video in videos" :key="video.id" class="video">
           <a
             class="thumb"
             :href="video.url"
@@ -88,20 +89,15 @@ onMounted(() => load(1))
 
 <style scoped>
 .youtube {
-  margin-block: 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.youtube h1 {
-  margin: 0;
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  gap: 1rem;
+  gap: 2rem 1.5rem;
 }
 
 .video {
@@ -112,7 +108,7 @@ onMounted(() => load(1))
 
 .video h2 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.5rem;
   overflow-wrap: anywhere;
 }
 
@@ -124,7 +120,6 @@ onMounted(() => load(1))
   position: relative;
   display: block;
   aspect-ratio: 16 / 9;
-  border-radius: 0.5rem;
   overflow: hidden;
   background: #000;
 }
@@ -161,5 +156,12 @@ onMounted(() => load(1))
   line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
 }
 </style>

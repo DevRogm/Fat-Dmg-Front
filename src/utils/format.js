@@ -14,7 +14,8 @@ const dateTimeFormat = () =>
     dateStyle: 'medium',
     timeStyle: 'short',
   }))
-const numberFormat = () => (numberFormats[intlLocale()] ??= new Intl.NumberFormat(intlLocale()))
+const numberFormat = () =>
+  (numberFormats[intlLocale()] ??= new Intl.NumberFormat(intlLocale(), { useGrouping: 'always' }))
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
 

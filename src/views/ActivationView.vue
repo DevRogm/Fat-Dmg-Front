@@ -102,7 +102,8 @@ function restart() {
     <div v-else-if="auth.isActive" class="stack">
       <i18n-t
         v-if="justActivated"
-        keypath="activation.justDone" scope="global"
+        keypath="activation.justDone"
+        scope="global"
         tag="p"
         class="success"
         role="status"
@@ -120,7 +121,7 @@ function restart() {
           /></strong>
         </template>
       </i18n-t>
-      <RouterLink class="btn link-btn" :to="{ name: 'home' }">{{ $t('activation.goEvent') }}</RouterLink>
+      <RouterLink class="btn" :to="{ name: 'home' }">{{ $t('activation.goEvent') }}</RouterLink>
     </div>
 
     <!-- Aktywacja w toku -->
@@ -135,7 +136,9 @@ function restart() {
       <div class="tank-card">
         <img v-if="challenge.tank?.img" :src="challenge.tank.img" alt="" class="tank-photo" />
         <div>
-          <strong class="tank-title">{{ challenge.tank?.name ?? $t('activation.unknownTank') }}</strong>
+          <strong class="tank-title">{{
+            challenge.tank?.name ?? $t('activation.unknownTank')
+          }}</strong>
           <div v-if="challenge.tank" class="muted">
             Tier {{ formatTier(challenge.tank.tier) }} · {{ formatNation(challenge.tank.nation) }} ·
             {{ formatTankType(challenge.tank.tank_type) }}
@@ -207,19 +210,6 @@ function restart() {
   max-width: 32rem;
 }
 
-.link-btn {
-  text-align: center;
-  text-decoration: none;
-}
-
-.success {
-  margin: 0;
-  padding: 0.6rem 0.75rem;
-  color: var(--text);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  border-radius: var(--radius);
-}
-
 .console-field {
   display: flex;
   flex-wrap: wrap;
@@ -232,8 +222,8 @@ function restart() {
 .console-field legend {
   margin-bottom: 0.25rem;
   padding: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
 }
 
 .console-field label {
@@ -250,7 +240,6 @@ function restart() {
   padding: 0.75rem 1rem;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
 }
 
 .tank-photo {
@@ -270,7 +259,10 @@ function restart() {
 }
 
 .countdown strong {
-  font-size: 1.75rem;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
