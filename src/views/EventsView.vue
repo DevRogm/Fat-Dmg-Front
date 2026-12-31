@@ -6,7 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import * as eventsApi from '@/api/events'
 import CreateEventDialog from '@/components/CreateEventDialog.vue'
 import EventCard from '@/components/EventCard.vue'
-import { useNow } from '@/composables/useNow'
+import PageBand from '@/components/PageBand.vue'
 import { useAuthStore } from '@/stores/auth'
 import { TANK_TYPE_OPTIONS, TIER_OPTIONS } from '@/utils/format'
 
@@ -21,7 +21,6 @@ const STATUS_OPTIONS = computed(() => [
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
-const now = useNow(30_000)
 
 const events = ref([])
 const total = ref(0)
@@ -109,19 +108,17 @@ onMounted(checkOpenEvent)
 </script>
 
 <template>
-  <div class="events">
-    <header class="top">
-      <h1>{{ $t('events.title') }}</h1>
+  <PageBand :title="$t('events.title')" />
 
-      <div v-if="auth.isAdmin" class="admin">
-        <button class="btn" type="button" :disabled="!!openEvent" @click="dialog.open()">
-          {{ $t('events.add') }}
-        </button>
-        <p v-if="openEvent" class="muted">
-          {{ $t('events.alreadyRunning', { title: openEvent.title }) }}
-        </p>
-      </div>
-    </header>
+  <div class="container page events">
+    <div v-if="auth.isAdmin" class="admin">
+      <button class="btn" type="button" :disabled="!!openEvent" @click="dialog.open()">
+        {{ $t('events.add') }}
+      </button>
+      <p v-if="openEvent" class="muted">
+        {{ $t('events.alreadyRunning', { title: openEvent.title }) }}
+      </p>
+    </div>
 
     <form class="filters" @submit.prevent>
       <div class="field">
@@ -163,7 +160,7 @@ onMounted(checkOpenEvent)
 
       <button
         v-if="hasFilters"
-        class="btn btn-secondary btn-small"
+        class="btn btn-secondary btn-small clear"
         type="button"
         @click="setFilters({ status: 'all', tier: '', type: '' })"
       >
@@ -183,8 +180,8 @@ onMounted(checkOpenEvent)
     <p v-else-if="events.length === 0" class="muted">{{ $t('events.empty') }}</p>
 
     <template v-else>
-      <div class="grid" :aria-busy="loading" :class="{ busy: loading }">
-        <EventCard v-for="event in events" :key="event.id" :event="event" :now="now" />
+      <div class="list" :aria-busy="loading" :class="{ busy: loading }">
+        <EventCard v-for="event in events" :key="event.id" :event="event" @joined="load" />
       </div>
 
       <nav v-if="pageCount > 1" class="pager" :aria-label="$t('events.pages')">
@@ -194,7 +191,7 @@ onMounted(checkOpenEvent)
           :disabled="filters.page <= 1"
           @click="setFilters({ page: filters.page - 1 })"
         >
-          ← {{ $t('common.newer') }}
+          {{ $t('common.newer') }}
         </button>
         <span class="muted">{{
           $t('common.pageOf', { page: filters.page, count: pageCount })
@@ -205,7 +202,7 @@ onMounted(checkOpenEvent)
           :disabled="filters.page >= pageCount"
           @click="setFilters({ page: filters.page + 1 })"
         >
-          {{ $t('common.older') }} →
+          {{ $t('common.older') }}
         </button>
       </nav>
     </template>
@@ -218,19 +215,7 @@ onMounted(checkOpenEvent)
 .events {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-}
-
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-}
-
-.top h1 {
-  margin: 0;
+  gap: 1.25rem;
 }
 
 .admin {
@@ -248,7 +233,15 @@ onMounted(checkOpenEvent)
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0.75rem 1rem;
+  gap: 0.75rem 1.25rem;
+}
+
+.filters .field {
+  flex: 0 1 11.25rem;
+}
+
+.clear {
+  min-height: 2.75rem;
 }
 
 .alert {
@@ -258,15 +251,11 @@ onMounted(checkOpenEvent)
   gap: 0.75rem;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  gap: 1rem;
-  grid-auto-rows: 1fr; /* wszystkie karty tej samej wysokości */
+.list {
   transition: opacity 0.15s;
 }
 
-.grid.busy {
+.list.busy {
   opacity: 0.6;
 }
 
@@ -275,5 +264,11 @@ onMounted(checkOpenEvent)
   align-items: center;
   justify-content: center;
   gap: 1rem;
+}
+
+@media (max-width: 40rem) {
+  .filters .field {
+    flex: 1 1 8rem;
+  }
 }
 </style>

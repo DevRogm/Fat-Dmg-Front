@@ -88,66 +88,76 @@ onUnmounted(() => clearTimeout(timer))
       />
     </div>
 
-    <p v-if="error" class="alert" role="alert">{{ error }}</p>
-    <p v-else-if="loading" class="muted" role="status">{{ $t('playerSearch.searching') }}</p>
+    <div v-if="error || loading || searched" class="drop">
+      <p v-if="error" class="alert" role="alert">{{ error }}</p>
+      <p v-else-if="loading" class="muted" role="status">{{ $t('playerSearch.searching') }}</p>
 
-    <template v-else-if="searched">
-      <p v-if="results.length === 0" class="muted" role="status">
-        {{ $t('playerSearch.notFound') }}
-      </p>
-
-      <template v-else>
-        <ul class="results">
-          <li v-for="profile in results" :key="profile.id">
-            <RouterLink :to="{ name: 'stats', params: { id: profile.id } }" @click="clear">
-              <PlayerName :nickname="profile.nickname" :console-type="profile.console" />
-            </RouterLink>
-          </li>
-        </ul>
-        <p v-if="total > results.length" class="muted">
-          {{ $t('playerSearch.shown', { shown: results.length, total }) }}
+      <template v-else-if="searched">
+        <p v-if="results.length === 0" class="muted" role="status">
+          {{ $t('playerSearch.notFound') }}
         </p>
+
+        <template v-else>
+          <ul class="results">
+            <li v-for="profile in results" :key="profile.id">
+              <RouterLink :to="{ name: 'stats', params: { id: profile.id } }" @click="clear">
+                <PlayerName :nickname="profile.nickname" :console-type="profile.console" />
+              </RouterLink>
+            </li>
+          </ul>
+          <p v-if="total > results.length" class="muted">
+            {{ $t('playerSearch.shown', { shown: results.length, total }) }}
+          </p>
+        </template>
       </template>
-    </template>
+    </div>
   </form>
 </template>
 
 <style scoped>
 .search {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-width: 28rem;
+  position: relative;
+  width: 21rem;
+  max-width: 100%;
 }
 
-.search p {
+/* Podpowiedzi nad treścią strony, żeby pasek tytułowy nie skakał przy pisaniu. */
+.drop {
+  position: absolute;
+  inset: calc(100% + 0.25rem) 0 auto;
+  z-index: 5;
+  background: #0f110f;
+  border: 1px solid #474a41;
+  box-shadow: 0 12px 24px rgb(0 0 0 / 0.6);
+}
+
+.drop p {
   margin: 0;
+  padding: 0.6rem 0.75rem;
 }
 
 .results {
-  display: flex;
-  flex-direction: column;
+  max-height: 20rem;
   margin: 0;
   padding: 0;
+  overflow-y: auto;
   list-style: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
 }
 
 .results li + li {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-soft);
 }
 
 .results a {
   display: block;
-  padding: 0.5rem 0.75rem;
+  padding: 0.55rem 0.75rem;
   color: inherit;
   text-decoration: none;
 }
 
 .results a:hover,
 .results a:focus-visible {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: var(--highlight);
+  outline-offset: -2px;
 }
 </style>

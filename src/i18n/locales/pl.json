@@ -54,7 +54,8 @@
     "logout": "Wyloguj",
     "login": "Zaloguj",
     "register": "Rejestracja",
-    "language": "Język"
+    "language": "Język",
+    "close": "Zamknij"
   },
   "banner": {
     "inactive": "Twój profil nie jest jeszcze aktywny, więc nie możesz dołączać do eventów."
@@ -94,7 +95,7 @@
   },
   "home": {
     "loadFailed": "Nie udało się pobrać danych: {error}",
-    "seePrevious": "Zobacz poprzednie wydarzenia →",
+    "seePrevious": "Zobacz poprzednie wydarzenia",
     "myBattles": "Twoje ostatnie bitwy",
     "othersBattles": "Ostatnie bitwy innych graczy"
   },
@@ -135,7 +136,7 @@
     "pages": "Strony wydarzeń"
   },
   "eventDetail": {
-    "back": "← Wszystkie wydarzenia",
+    "back": "Wszystkie wydarzenia",
     "notFoundTitle": "Nie znaleziono wydarzenia",
     "notFoundText": "Takie wydarzenie nie istnieje albo zostało usunięte.",
     "loadFailed": "Nie udało się pobrać wydarzenia: {error}",
@@ -279,7 +280,8 @@
     "players": "Graczy: {count}",
     "top3": "Najlepsza trójka",
     "noResults": "Brak wyników.",
-    "yourResult": "Twój wynik"
+    "yourResult": "Twój wynik",
+    "summary": "Tier {tier}, {type}"
   },
   "eventInfo": {
     "current": "Aktualny event",
@@ -288,7 +290,11 @@
     "untilEnd": "Do końca",
     "tallying": "Trwa podliczanie wyników",
     "none": "Obecnie nie trwa żaden event. Zajrzyj tu później.",
-    "organizer": "Organizator:"
+    "organizer": "Organizator:",
+    "details": "Szczegóły wydarzenia",
+    "participants": "Uczestnicy",
+    "organizerLabel": "Organizator",
+    "battleDate": "Data bitwy"
   },
   "eventJoin": {
     "join": "Dołącz do eventu",
@@ -317,7 +323,8 @@
     "inactive": "Aktywuj profil, aby brać udział w eventach i zbierać wyniki.",
     "goActivate": "Przejdź do aktywacji",
     "notJoined": "Nie dołączyłeś do wydarzenia.",
-    "bestInEvent": "Najlepszy wynik w evencie"
+    "bestInEvent": "Najlepszy wynik w evencie",
+    "toPodium": "Do podium brakuje"
   },
   "pagination": {
     "pages": "Strony",
@@ -336,7 +343,10 @@
     "pages": "Strony: {caption}"
   },
   "ranking": {
-    "title": "Ranking generalny"
+    "title": "Ranking generalny",
+    "wipTitle": "Ranking jest w budowie",
+    "wipText": "Pokażemy tu najlepszych graczy ze wszystkich eventów. Do tego czasu wyniki znajdziesz przy każdym wydarzeniu.",
+    "seeEvents": "Zobacz wydarzenia"
   },
   "support": {
     "title": "Wesprzyj rozwój aplikacji",
@@ -377,12 +387,14 @@
     "tiersWon": "Wygrane tiery",
     "caption": "Najlepsze wyniki na każdym tierze: {me} i {other}",
     "loadFailed": "Nie udało się pobrać porównania: {error}",
-    "note": "Liczy się najlepszy wynik z bitew zapisanych w eventach FatDmg, na czołgach danego tieru. Lepszy wynik jest podświetlony. W nawiasie: event i zajęte w nim miejsce.",
+    "note": "Liczy się najlepszy wynik z bitew zapisanych w eventach FatDmg, na czołgach danego tieru. Lepszy wynik jest wyróżniony kolorem. Pod nazwą czołgu: event i zajęte w nim miejsce.",
     "avgDamage": "Średni damage",
     "battles": "Zapisane bitwy",
     "events": "Rozegrane eventy",
     "bestPlace": "Najlepsze miejsce",
-    "ongoing": "trwa"
+    "ongoing": "trwa",
+    "heading": "Porównanie graczy",
+    "place": "{place}. miejsce"
   },
   "faq": {
     "title": "FAQ",
@@ -395,11 +407,11 @@
       },
       "follow": {
         "q": "Jak obserwować innych graczy?",
-        "a": "Wyszukaj gracza w zakładce Statystyki i kliknij „Obserwuj”. Możesz obserwować maksymalnie 5 graczy. Obserwowani pojawiają się na dole Twoich statystyk w zwiniętych kartach, z ich ostatnimi bitwami."
+        "a": "Wyszukaj gracza w zakładce Statystyki i kliknij „Obserwuj”. Możesz obserwować maksymalnie 5 graczy. Obserwowani pojawiają się na górze Twoich statystyk, gdzie jednym kliknięciem porównasz się z każdym z nich."
       },
       "compare": {
         "q": "Jak porównać się z innym graczem?",
-        "a": "Wyszukaj gracza w zakładce Statystyki i kliknij „Porównaj”. Zobaczysz tabelę najlepszych wyników na każdym tierze: Ty po lewej, drugi gracz po prawej."
+        "a": "Wyszukaj gracza w zakładce Statystyki i kliknij „Porównaj”. Zobaczysz najlepsze wyniki na tierach od IV do X oraz średni damage, liczbę bitew i eventów: Ty po lewej, drugi gracz po prawej."
       },
       "avatar": {
         "q": "Jak ustawić avatar?",

@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 
 import * as profilesApi from '@/api/profiles'
 import BestResultTile from '@/components/BestResultTile.vue'
+import PageBand from '@/components/PageBand.vue'
 import PlayerAvatar from '@/components/PlayerAvatar.vue'
 import PlayerName from '@/components/PlayerName.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -94,9 +95,9 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, {
 </script>
 
 <template>
-  <div class="profile">
-    <h1>{{ $t('profile.title') }}</h1>
+  <PageBand :title="$t('profile.title')" />
 
+  <div class="profile container page">
     <p v-if="loadingProfile" class="muted">{{ $t('common.loading') }}</p>
 
     <p v-else-if="profileError" class="alert" role="alert">
@@ -196,12 +197,6 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  max-width: 56rem;
-  margin-inline: auto;
-}
-
-.profile h1 {
-  margin: 0;
 }
 
 .alert {
@@ -226,6 +221,11 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, {
   gap: 0.5rem;
 }
 
+.profile > * {
+  width: 100%;
+  max-width: 60rem;
+}
+
 .summary > .alert {
   margin-bottom: 1rem;
 }
@@ -239,10 +239,8 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, {
 }
 
 .details dt {
-  font-size: 0.75rem;
+  font-size: 0.9375rem;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .details dd {
@@ -256,21 +254,14 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, {
   padding: 0.1rem 0.6rem;
   font-size: 0.875rem;
   border: 1px solid currentColor;
-  border-radius: 999px;
 }
 
 .status-ok {
-  color: #1a7f37;
+  color: var(--ok);
 }
 
 .status-off {
   color: var(--accent);
-}
-
-@media (prefers-color-scheme: dark) {
-  .status-ok {
-    color: #56d364;
-  }
 }
 
 .inactive {
@@ -282,16 +273,5 @@ watch(() => [profile.value?.id, profile.value?.is_active], loadScores, {
   flex: 1 1 18rem;
   max-width: 28rem;
   margin-left: auto;
-}
-
-.badge-wip {
-  display: inline-block;
-  margin: 0;
-  padding: 0.1rem 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: 999px;
 }
 </style>

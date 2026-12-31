@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 
 import * as newsApi from '@/api/news'
+import PageBand from '@/components/PageBand.vue'
 import PaginationBar from '@/components/PaginationBar.vue'
 import PlayerName from '@/components/PlayerName.vue'
 import { formatDateTime } from '@/utils/format'
@@ -36,9 +37,9 @@ onMounted(() => load(1))
 </script>
 
 <template>
-  <section class="news container">
-    <h1>{{ $t('news.title') }}</h1>
+  <PageBand :title="$t('news.title')" />
 
+  <section class="news container page">
     <p v-if="error" class="alert" role="alert">
       {{ error }}
       <button class="btn btn-secondary btn-small" type="button" @click="load()">
@@ -49,7 +50,7 @@ onMounted(() => load(1))
     <p v-else-if="posts.length === 0" class="muted">{{ $t('news.empty') }}</p>
 
     <template v-else>
-      <article v-for="post in posts" :key="post.id" class="panel post">
+      <article v-for="post in posts" :key="post.id" class="post">
         <h2>{{ post.title }}</h2>
         <p class="muted">
           <time :datetime="post.published_at">{{ formatDateTime(post.published_at) }}</time>
@@ -76,28 +77,41 @@ onMounted(() => load(1))
 
 <style scoped>
 .news {
-  max-width: 44rem;
-  margin-block: 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.news h1 {
-  margin: 0;
+.news > * {
+  width: 100%;
+  max-width: 48rem;
+}
+
+.post {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .post h2 {
   margin-bottom: 0.25rem;
+  overflow-wrap: anywhere;
 }
 
 .post p {
   margin: 0;
 }
 
-.content {
-  margin-top: 0.75rem !important;
+.post .content {
+  margin-top: 0.75rem;
+  color: var(--text-soft);
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
 }
 </style>

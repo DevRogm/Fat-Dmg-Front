@@ -16,23 +16,23 @@ defineProps({
 
 <style scoped>
 .tank {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  color: var(--text-soft);
   min-width: 0;
   max-width: 100%;
 }
 
 .tank-img {
   flex: none;
-  width: 3rem;
-  height: 1.75rem;
+  width: 4rem;
+  height: 2.25rem;
   object-fit: contain;
 }
 
 .tank-img-empty {
   background: var(--border);
-  border-radius: 4px;
   opacity: 0.5;
 }
 
@@ -41,5 +41,17 @@ defineProps({
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .tank {
+    gap: 0.4rem;
+    font-size: 0.9375rem;
+  }
+
+  .tank-img {
+    width: 2.75rem;
+    height: 1.6rem;
+  }
 }
 </style>

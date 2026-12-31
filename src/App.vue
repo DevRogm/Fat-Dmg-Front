@@ -25,7 +25,7 @@ const showActivationBanner = computed(
       </div>
     </div>
 
-    <main class="container main">
+    <main class="main">
       <RouterView />
     </main>
 
@@ -38,12 +38,12 @@ const showActivationBanner = computed(
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* Główna treść rozciąga się, więc stopka zawsze jest na samym dole okna. */
 .main {
   flex: 1;
   width: 100%;
-  padding-block: 1.5rem;
 }
 </style>

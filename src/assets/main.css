@@ -1,32 +1,30 @@
+@import './fonts.css';
+
+/* Strona ma jeden, ciemny motyw. Kolory --bg / --text muszą zgadzać się z index.html. */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
-  --bg: #f4f5f7;
-  --surface: #ffffff;
-  --text: #1c2024;
-  --text-muted: #5f6872;
-  --border: #d5d9de;
-  --accent: #c2410c;
-  --console-xbox: #107c10;
-  --console-playstation: #0070d1;
-  --accent-contrast: #ffffff;
-  --danger: #b42318;
-  --danger-bg: #fee4e2;
-  --radius: 8px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #14171a;
-    --surface: #1d2126;
-    --text: #e8eaed;
-    --text-muted: #9aa3ad;
-    --border: #343a41;
-    --accent: #f97316;
-    --accent-contrast: #14171a;
-    --danger: #fda29b;
-    --danger-bg: #3b1713;
-  }
+  --bg: #131513;
+  --surface: #1c1e1b;
+  --surface-olive: #25281f;
+  --highlight: #2b2e23;
+  --text: #d8d3c1;
+  --text-soft: #c0bcab;
+  --text-muted: #a09f92;
+  --border: #33362f;
+  --border-soft: #272a24;
+  --border-olive: #3e4234;
+  --accent: #b39a62;
+  --accent-hover: #c5ad76;
+  --accent-contrast: #161814;
+  --console-xbox: #6f9a5f;
+  --console-playstation: #6b8fb5;
+  --ok: #93b581;
+  --danger: #e0a08f;
+  --danger-bg: #35201a;
+  --radius: 0;
+  --font-display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --header-height: 7rem;
 }
 
 *,
@@ -37,39 +35,109 @@
 
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--text);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: 'Sofia Sans', system-ui, sans-serif;
+  font-size: 1.0625rem;
   line-height: 1.5;
 }
 
 a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
   color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 h1 {
   margin: 0 0 1rem;
-  font-size: 1.5rem;
+  font-size: 2.5rem;
 }
 
-.card {
-  max-width: 24rem;
-  margin: 2rem auto;
-  padding: 1.5rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+}
+
+.container {
+  width: 100%;
+  max-width: 82.5rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* Treść strony pod paskiem tytułowym (PageBand / EventHero). */
+.page {
+  padding-block: 1.25rem 4rem;
+}
+
+/* Szeroka kolumna z tabelą i węższa boczna. */
+.columns {
+  display: grid;
+  gap: 2.75rem 3rem;
+  align-items: start;
+}
+
+.columns > * {
+  min-width: 0;
+}
+
+.columns-side {
+  display: grid;
+  gap: 2rem;
+}
+
+.columns-side > * {
+  min-width: 0;
+}
+
+@media (min-width: 54rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
 }
 
 .stack {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+.card {
+  width: calc(100% - 2rem);
+  max-width: 26rem;
+  margin: 3rem auto;
+  padding: 1.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.panel {
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.75rem;
 }
 
 .field {
@@ -79,25 +147,26 @@ h1 {
 }
 
 .field label {
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
 }
 
 .field input,
 .field textarea,
 .field select {
-  padding: 0.6rem 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
   font: inherit;
+  font-size: 1rem;
   color: inherit;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: #0f110f;
+  border: 1px solid #474a41;
   border-radius: var(--radius);
 }
 
 .field input:focus-visible,
 .field textarea:focus-visible,
 .field select:focus-visible {
-  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
@@ -109,76 +178,193 @@ h1 {
 
 .field-error {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--danger);
 }
 
 .alert {
   margin: 0;
   padding: 0.6rem 0.75rem;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--danger);
   background: var(--danger-bg);
-  border-radius: var(--radius);
+}
+
+.success {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--ok);
+  border: 1px solid currentColor;
 }
 
 .btn {
-  padding: 0.65rem 1rem;
-  font: inherit;
-  font-weight: 600;
+  display: inline-block;
+  padding: 0.7rem 1.25rem 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
   color: var(--accent-contrast);
   background: var(--accent);
   border: 0;
-  border-radius: var(--radius);
   cursor: pointer;
 }
 
+.btn:hover {
+  color: var(--accent-contrast);
+  background: var(--accent-hover);
+}
+
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-.muted {
-  color: var(--text-muted);
-  font-size: 0.875rem;
+/* Główna akcja: ścięty narożnik jak w płycie pancerza. */
+.btn-cta {
+  padding: 0.75rem 1.5rem 0.65rem;
+  font-size: 1.5625rem;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.75rem), calc(100% - 0.75rem) 100%, 0 100%);
 }
 
-.container {
-  width: 100%;
-  max-width: 96rem;
-  margin-inline: auto;
-  padding-inline: 1rem;
+/* clip-path ucina zwykłą obwódkę fokusu, więc rysujemy ją do środka. */
+.btn-cta:focus-visible {
+  outline-color: var(--accent-contrast);
+  outline-offset: -5px;
+}
+
+.btn-secondary,
+.btn-small {
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.4;
 }
 
 .btn-secondary {
   color: var(--text);
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid #474a41;
+}
+
+.btn-secondary:hover,
+.btn-secondary[aria-pressed='true'] {
+  color: var(--text);
+  background: var(--highlight);
+}
+
+.btn-secondary:disabled:hover {
+  background: transparent;
 }
 
 .btn-small {
-  padding: 0.35rem 0.75rem;
-  font-size: 0.875rem;
+  padding: 0.45rem 0.9rem;
+}
+
+.btn-small:not(.btn-secondary) {
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
 }
 
 .banner {
   padding-block: 0.6rem;
+  background: var(--surface-olive);
+  border-bottom: 1px solid var(--border-olive);
+}
+
+.badge-wip {
+  display: inline-block;
+  margin: 0;
+  padding: 0.1rem 0.6rem;
   font-size: 0.9375rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
+  color: var(--accent);
+  border: 1px solid var(--accent);
 }
 
-.panel {
-  padding: 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+/* Tabele wyników. */
+.table-wrap {
+  overflow-x: auto;
 }
 
-.panel h2 {
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 0.35rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.table th {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table .damage {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+/* Ramka „Twój wynik”. */
+.result-panel {
+  padding: 1rem 1.25rem;
+  background: var(--surface-olive);
+  border: 1px solid var(--border-olive);
+}
+
+.result-panel h2 {
   margin: 0 0 0.75rem;
-  font-size: 1.1rem;
+  font-size: 1.75rem;
+}
+
+.result-panel p {
+  margin: 0;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.25rem;
+  margin: 0;
+}
+
+.result-grid dt {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+.result-grid dd {
+  margin: 0;
+}
+
+.result-grid strong {
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-grid strong + .muted {
+  margin-left: 0.35rem;
 }
 
 .sr-only {
@@ -188,4 +374,19 @@ h1 {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --header-height: 5.5rem;
+  }
+
+  .container {
+    padding-inline: 1rem;
+  }
+
+  .table th,
+  .table td {
+    padding-inline: 0.375rem;
+  }
 }

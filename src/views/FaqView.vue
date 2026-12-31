@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 
 import * as reportsApi from '@/api/reports'
 import FormField from '@/components/FormField.vue'
+import PageBand from '@/components/PageBand.vue'
 import YoutubeLink from '@/components/YoutubeLink.vue'
 import { useAuthStore } from '@/stores/auth'
 
@@ -80,10 +81,10 @@ async function submit() {
 </script>
 
 <template>
-  <div class="faq">
-    <h1>{{ $t('faq.title') }}</h1>
+  <PageBand :title="$t('faq.title')" />
 
-    <section class="panel" aria-labelledby="faq-questions">
+  <div class="faq columns container page">
+    <section aria-labelledby="faq-questions">
       <h2 id="faq-questions">{{ $t('faq.questions') }}</h2>
       <div class="items">
         <details v-for="id in FAQ_ITEMS" :key="id" class="item">
@@ -97,7 +98,7 @@ async function submit() {
       </p>
     </section>
 
-    <section class="panel report" aria-labelledby="faq-report">
+    <section class="report" aria-labelledby="faq-report">
       <h2 id="faq-report">{{ $t('reports.title') }}</h2>
       <p class="muted">{{ $t('reports.intro') }}</p>
 
@@ -163,44 +164,27 @@ async function submit() {
 </template>
 
 <style scoped>
-.faq {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  max-width: 44rem;
-  margin-inline: auto;
-}
-
-.faq h1,
 .faq p {
   margin: 0;
 }
 
-.panel h2 {
-  margin-bottom: 0.75rem;
-}
-
-.report {
+.report,
+.report form {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .report h2 {
   margin: 0;
 }
 
-.yt-note {
+.faq .yt-note {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-top: 1rem !important;
+  margin-top: 1rem;
   color: var(--text-muted);
-}
-
-.items {
-  display: flex;
-  flex-direction: column;
 }
 
 .item {
@@ -212,26 +196,23 @@ async function submit() {
 }
 
 .item summary {
-  padding: 0.75rem 0.25rem;
+  padding: 0.8rem 0.25rem;
+  font-size: 1.125rem;
   font-weight: 600;
   cursor: pointer;
 }
 
+.item summary:hover {
+  color: var(--accent);
+}
+
 .item p {
-  padding: 0 0.25rem 0.9rem;
-  color: var(--text-muted);
+  max-width: 44rem;
+  padding: 0 0.25rem 1rem;
+  color: var(--text-soft);
 }
 
 textarea {
   resize: vertical;
-}
-
-.success {
-  margin: 0;
-  padding: 0.6rem 0.75rem;
-  font-size: 0.875rem;
-  color: #15803d;
-  border: 1px solid currentColor;
-  border-radius: var(--radius);
 }
 </style>

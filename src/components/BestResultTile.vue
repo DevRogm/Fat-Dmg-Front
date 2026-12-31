@@ -40,8 +40,7 @@ defineProps({
   gap: 1.25rem;
   padding: 1rem;
   background: var(--bg);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
+  border: 1px solid var(--border);
 }
 
 .best-media {
@@ -57,7 +56,6 @@ defineProps({
 
 .best-img-empty {
   background: var(--border);
-  border-radius: 6px;
   opacity: 0.5;
 }
 
@@ -68,15 +66,16 @@ defineProps({
 }
 
 .best-label {
-  font-size: 0.75rem;
+  font-size: 0.9375rem;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .best-damage {
-  font-size: 2rem;
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -96,7 +95,7 @@ defineProps({
 }
 
 .compact .best-damage {
-  font-size: 1.5rem;
+  font-size: 2.125rem;
 }
 
 .compact .best-tank {

@@ -3,12 +3,13 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 import * as eventsApi from '@/api/events'
-import EventInfoCard from '@/components/EventInfoCard.vue'
-import EventJoin from '@/components/EventJoin.vue'
+import EventHero from '@/components/EventHero.vue'
 import LeaderboardTable from '@/components/LeaderboardTable.vue'
-import TankBadge from '@/components/TankBadge.vue'
+import MyScoreCard from '@/components/MyScoreCard.vue'
+import PageBand from '@/components/PageBand.vue'
+import PlayerName from '@/components/PlayerName.vue'
 import { useAuthStore } from '@/stores/auth'
-import { formatDateTime, formatNumber } from '@/utils/format'
+import { formatDateTime } from '@/utils/format'
 
 const POLL_INTERVAL_MS = 60_000
 
@@ -74,139 +75,112 @@ onUnmounted(() => clearInterval(pollId))
 
 const mine = computed(() => event.value?.my_result ?? null)
 const myProfileId = computed(() => auth.profile?.id ?? null)
+const status = computed(() => {
+  if (!auth.isAuthenticated) return 'guest'
+  return auth.isActive || mine.value ? 'active' : 'inactive'
+})
 const loginLink = computed(() => ({ name: 'login', query: { redirect: route.fullPath } }))
 </script>
 
 <template>
-  <div class="detail">
-    <RouterLink class="back" :to="{ name: 'events' }">{{ $t('eventDetail.back') }}</RouterLink>
+  <template v-if="event">
+    <EventHero :event="event" :participating="!!mine" detail @joined="load({ silent: true })" />
 
-    <p v-if="loading && !event" class="muted">{{ $t('common.loading') }}</p>
+    <div class="container page">
+      <p v-if="error" class="alert" role="alert">{{ error }}</p>
 
-    <section v-else-if="notFound" class="panel">
-      <h1>{{ $t('eventDetail.notFoundTitle') }}</h1>
-      <p class="muted">{{ $t('eventDetail.notFoundText') }}</p>
-    </section>
-
-    <p v-else-if="error && !event" class="alert" role="alert">
-      {{ $t('eventDetail.loadFailed', { error }) }}
-      <button class="btn btn-secondary btn-small" type="button" @click="load()">
-        {{ $t('common.retry') }}
-      </button>
-    </p>
-
-    <div v-else-if="event" class="layout">
-      <div class="side">
-        <EventInfoCard :event="event" :heading="$t('eventDetail.heading')">
-          <template #footer>
-            <EventJoin :event="event" :participating="!!mine" @joined="load({ silent: true })" />
-          </template>
-        </EventInfoCard>
-
-        <section class="panel">
-          <h2>{{ $t('eventDetail.yourResult') }}</h2>
-
-          <i18n-t
-            v-if="!auth.isAuthenticated"
-            keypath="eventDetail.loginToSee"
-            scope="global"
-            tag="p"
-            class="muted"
-          >
-            <template #link>
-              <RouterLink :to="loginLink">{{ $t('common.logIn') }}</RouterLink>
-            </template>
-          </i18n-t>
-
-          <p v-else-if="!mine" class="muted">
-            {{
-              event.is_finished
-                ? $t('eventDetail.notParticipatedFinished')
-                : $t('eventDetail.notParticipatedRunning')
-            }}
-          </p>
-
-          <div v-else class="mine">
-            <p class="position">
-              {{ $t('common.place') }} <strong>{{ mine.place ? `#${mine.place}` : '—' }}</strong>
-              <span v-if="mine.place" class="muted">
-                {{ $t('common.ofTotal', { total: event.participants_count }) }}
-              </span>
-            </p>
-            <p class="best">
-              <span class="muted">{{ $t('common.bestResult') }}</span>
-              <strong>{{ formatNumber(mine.best_damage) }}</strong>
-            </p>
-            <TankBadge v-if="mine.best_tank" :tank="mine.best_tank" />
-            <p v-if="mine.best_damage_date" class="muted date">
-              {{ formatDateTime(mine.best_damage_date) }}
-            </p>
-          </div>
-        </section>
-      </div>
-
-      <div class="board">
-        <p v-if="error" class="alert" role="alert">{{ error }}</p>
+      <div class="columns">
         <LeaderboardTable
           :rows="leaderboard"
           :highlight-profile-id="myProfileId"
           :page-size="20"
           :title="$t('eventDetail.fullTable')"
         />
+
+        <div class="columns-side">
+          <MyScoreCard
+            :status="status"
+            :row="mine"
+            :position="mine?.place ?? null"
+            :participants="event.participants_count"
+            :login-to="loginLink"
+            :not-joined-text="
+              event.is_finished
+                ? $t('eventDetail.notParticipatedFinished')
+                : $t('eventDetail.notParticipatedRunning')
+            "
+          />
+
+          <section>
+            <h2>{{ $t('eventDetail.heading') }}</h2>
+            <p v-if="event.description" class="description">{{ event.description }}</p>
+            <dl class="facts">
+              <dt>Start</dt>
+              <dd>{{ formatDateTime(event.start_date) }}</dd>
+              <dt>{{ $t('common.end') }}</dt>
+              <dd>{{ formatDateTime(event.end_date) }}</dd>
+              <dt>{{ $t('eventInfo.participants') }}</dt>
+              <dd>{{ event.participants_count }}</dd>
+              <dt>{{ $t('eventInfo.organizerLabel') }}</dt>
+              <dd><PlayerName :nickname="event.author" :console-type="event.author_console" /></dd>
+            </dl>
+          </section>
+        </div>
       </div>
     </div>
-  </div>
+  </template>
+
+  <template v-else>
+    <PageBand :title="notFound ? $t('eventDetail.notFoundTitle') : $t('eventDetail.heading')">
+      <template #before>
+        <RouterLink class="muted" :to="{ name: 'events' }">{{ $t('eventDetail.back') }}</RouterLink>
+      </template>
+    </PageBand>
+
+    <div class="container page">
+      <p v-if="loading" class="muted">{{ $t('common.loading') }}</p>
+      <p v-else-if="notFound">{{ $t('eventDetail.notFoundText') }}</p>
+      <p v-else-if="error" class="alert" role="alert">
+        {{ $t('eventDetail.loadFailed', { error }) }}
+        <button class="btn btn-secondary btn-small" type="button" @click="load()">
+          {{ $t('common.retry') }}
+        </button>
+      </p>
+    </div>
+  </template>
 </template>
 
 <style scoped>
-.detail {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+.alert {
+  margin-bottom: 1rem;
 }
 
-.back {
-  align-self: flex-start;
+.description {
+  margin: 0 0 0.5rem;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
-.layout {
+.facts {
   display: grid;
-  gap: 1rem;
-  align-items: start;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 0;
 }
 
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+.facts dt,
+.facts dd {
+  margin: 0;
+  padding-block: 0.55rem;
+  border-bottom: 1px solid var(--border-soft);
 }
 
-.mine p {
-  margin: 0 0 0.25rem;
+.facts dt {
+  padding-right: 1.5rem;
+  color: var(--text-muted);
 }
 
-.position strong {
-  font-size: 1.5rem;
-}
-
-.best {
-  display: flex;
-  flex-direction: column;
-}
-
-.best strong {
-  font-size: 1.25rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.date {
-  margin-top: 0.5rem;
-  font-size: 0.8125rem;
-}
-
-@media (min-width: 56rem) {
-  .layout {
-    grid-template-columns: minmax(18rem, 1fr) minmax(0, 2fr);
-  }
+.facts dd {
+  text-align: right;
 }
 </style>

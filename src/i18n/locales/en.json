@@ -54,7 +54,8 @@
     "logout": "Log out",
     "login": "Log in",
     "register": "Sign up",
-    "language": "Language"
+    "language": "Language",
+    "close": "Close"
   },
   "banner": {
     "inactive": "Your profile is not active yet, so you can't join events."
@@ -94,7 +95,7 @@
   },
   "home": {
     "loadFailed": "Failed to load data: {error}",
-    "seePrevious": "See previous events →",
+    "seePrevious": "See previous events",
     "myBattles": "Your recent battles",
     "othersBattles": "Recent battles of other players"
   },
@@ -135,7 +136,7 @@
     "pages": "Event pages"
   },
   "eventDetail": {
-    "back": "← All events",
+    "back": "All events",
     "notFoundTitle": "Event not found",
     "notFoundText": "This event doesn't exist or has been deleted.",
     "loadFailed": "Failed to load the event: {error}",
@@ -279,7 +280,8 @@
     "players": "Players: {count}",
     "top3": "Top 3",
     "noResults": "No results.",
-    "yourResult": "Your result"
+    "yourResult": "Your result",
+    "summary": "Tier {tier}, {type}"
   },
   "eventInfo": {
     "current": "Current event",
@@ -288,7 +290,11 @@
     "untilEnd": "Until end",
     "tallying": "Results are being tallied",
     "none": "No event is running right now. Check back later.",
-    "organizer": "Organizer:"
+    "organizer": "Organizer:",
+    "details": "Event details",
+    "participants": "Participants",
+    "organizerLabel": "Organizer",
+    "battleDate": "Battle date"
   },
   "eventJoin": {
     "join": "Join the event",
@@ -317,7 +323,8 @@
     "inactive": "Activate your profile to take part in events and collect results.",
     "goActivate": "Go to activation",
     "notJoined": "You haven't joined the event.",
-    "bestInEvent": "Best result in the event"
+    "bestInEvent": "Best result in the event",
+    "toPodium": "Damage to the podium"
   },
   "pagination": {
     "pages": "Pages",
@@ -336,7 +343,10 @@
     "pages": "Pages: {caption}"
   },
   "ranking": {
-    "title": "Overall ranking"
+    "title": "Overall ranking",
+    "wipTitle": "The ranking is under construction",
+    "wipText": "The best players from all events will be shown here. Until then, you can find the results on each event page.",
+    "seeEvents": "See events"
   },
   "support": {
     "title": "Support the development of the app",
@@ -377,12 +387,14 @@
     "tiersWon": "Tiers won",
     "caption": "Best results on each tier: {me} and {other}",
     "loadFailed": "Could not load the comparison: {error}",
-    "note": "Based on the best result from battles recorded in FatDmg events, on tanks of the given tier. The better result is highlighted. In brackets: the event and the place taken in it.",
+    "note": "Based on the best result from battles recorded in FatDmg events, on tanks of the given tier. The better result is highlighted in colour. Below the tank name: the event and the place taken in it.",
     "avgDamage": "Average damage",
     "battles": "Recorded battles",
     "events": "Events played",
     "bestPlace": "Best place",
-    "ongoing": "ongoing"
+    "ongoing": "ongoing",
+    "heading": "Player comparison",
+    "place": "place {place}"
   },
   "faq": {
     "title": "FAQ",
@@ -395,11 +407,11 @@
       },
       "follow": {
         "q": "How do I follow other players?",
-        "a": "Find a player in the Stats tab and click “Follow”. You can follow up to 5 players. Followed players appear at the bottom of your stats in collapsed cards, with their recent battles."
+        "a": "Search for a player in the Stats tab and click “Follow”. You can follow up to 5 players. They appear at the top of your statistics, where one click compares you with any of them."
       },
       "compare": {
         "q": "How do I compare myself with another player?",
-        "a": "Find a player in the Stats tab and click “Compare”. You will see a table of best results on every tier: you on the left, the other player on the right."
+        "a": "Search for a player in the Stats tab and click “Compare”. You will see the best results on tiers IV to X, plus average damage and the number of battles and events: you on the left, the other player on the right."
       },
       "avatar": {
         "q": "How do I set an avatar?",

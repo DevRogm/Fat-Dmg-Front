@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 
 import * as accountApi from '@/api/account'
 import FormField from '@/components/FormField.vue'
+import PageBand from '@/components/PageBand.vue'
 import PlayerName from '@/components/PlayerName.vue'
 import { useAuthStore } from '@/stores/auth'
 
@@ -109,12 +110,14 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="account container">
-    <h1>{{ $t('account.title') }}</h1>
+  <PageBand :title="$t('account.title')" />
 
+  <section class="account container page">
     <p v-if="loadError" class="alert" role="alert">
       {{ loadError }}
-      <button class="btn btn-secondary btn-small" type="button" @click="load">{{ $t('common.retry') }}</button>
+      <button class="btn btn-secondary btn-small" type="button" @click="load">
+        {{ $t('common.retry') }}
+      </button>
     </p>
     <p v-else-if="loading" class="muted">{{ $t('common.loading') }}</p>
 
@@ -128,13 +131,17 @@ onMounted(async () => {
         </p>
         <p v-if="account.is_active_profile">
           {{ $t('account.linkedNick') }}
-          <strong><PlayerName :nickname="account.nickname" :console-type="account.console" /></strong>
+          <strong
+            ><PlayerName :nickname="account.nickname" :console-type="account.console"
+          /></strong>
         </p>
         <template v-else>
           <p class="muted">
             {{ $t('account.activateHint') }}
           </p>
-          <RouterLink class="btn link-btn" :to="{ name: 'activate' }">{{ $t('common.activateAccount') }}</RouterLink>
+          <RouterLink class="btn" :to="{ name: 'activate' }">{{
+            $t('common.activateAccount')
+          }}</RouterLink>
         </template>
       </div>
 
@@ -212,15 +219,10 @@ onMounted(async () => {
 
 <style scoped>
 .account {
-  max-width: 36rem;
-  margin-block: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.account h1 {
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 1.25rem;
+  align-items: start;
 }
 
 .status-row {
@@ -231,32 +233,16 @@ onMounted(async () => {
 }
 
 .status {
-  padding: 0.1rem 0.6rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  padding: 0.05rem 0.6rem;
+  font-size: 0.9375rem;
   border: 1px solid currentColor;
-  border-radius: 999px;
 }
 
 .status.ok {
-  color: #15803d;
+  color: var(--ok);
 }
 
 .status.off {
   color: var(--accent);
-}
-
-.success {
-  margin: 0;
-  padding: 0.6rem 0.75rem;
-  font-size: 0.875rem;
-  color: #15803d;
-  border: 1px solid currentColor;
-  border-radius: var(--radius);
-}
-
-.link-btn {
-  display: inline-block;
-  text-decoration: none;
 }
 </style>

@@ -4,13 +4,13 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import * as profilesApi from '@/api/profiles'
-import PlayerAvatar from '@/components/PlayerAvatar.vue'
 import PlayerName from '@/components/PlayerName.vue'
 import { formatNumber, formatTier } from '@/utils/format'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n({ useScope: 'global' })
-const TIERS = Array.from({ length: 10 }, (_, i) => i + 1)
+/** Eventy są rozgrywane na tierach IV–X. */
+const TIERS = [4, 5, 6, 7, 8, 9, 10]
 
 const props = defineProps({
   /** Zalogowany gracz – lewa strona. @type {import('vue').PropType<import('@/api/profiles').Profile>} */
@@ -57,18 +57,10 @@ async function load() {
 
 watch(() => [props.me.id, props.other.id], load, { immediate: true })
 
-/** „(Event, #2)” – miejsce znamy dopiero po zakończeniu eventu, w trwającym pokazujemy „trwa”. */
+/** Miejsce znamy dopiero po zakończeniu eventu, w trwającym pokazujemy „trwa”. */
 function eventSuffix(row) {
   if (!row.is_finished) return `, ${t('compare.ongoing')}`
-  return row.place != null ? `, #${row.place}` : ''
-}
-
-/** Pełny tekst do dymku (gdy nazwa eventu zostanie przycięta wielokropkiem). */
-function eventLabel(row) {
-  const parts = [row.event]
-  if (!row.is_finished) parts.push(t('compare.ongoing'))
-  else if (row.place != null) parts.push(`#${row.place}`)
-  return `(${parts.join(', ')})`
+  return row.place != null ? `, ${t('compare.place', { place: row.place })}` : ''
 }
 
 /** Zwycięzca wiersza: 'left' | 'right' | null (remis albo brak danych po obu stronach). */
@@ -80,17 +72,31 @@ function pick(l, r, lowerIsBetter = false) {
   return l < r === lowerIsBetter ? 'left' : 'right'
 }
 
+const rows = computed(() =>
+  TIERS.map((tier) => {
+    const left = mine.value[tier] ?? null
+    const right = theirs.value[tier] ?? null
+    const l = left?.damage ?? null
+    const r = right?.damage ?? null
+    let winner = null
+    if (l !== null && (r === null || l > r)) winner = 'left'
+    else if (r !== null && (l === null || r > l)) winner = 'right'
+    return { tier, left, right, winner }
+  }),
+)
+
 const summaryRows = computed(() => {
   const a = mySummary.value
   const b = theirSummary.value
   if (!a || !b) return []
-  const place = (v) => (v ? `#${v}` : '—')
+  const place = (v) => v || '-'
+  const won = (side) => rows.value.filter((row) => row.winner === side).length
   return [
     {
       key: 'avg',
       label: t('compare.avgDamage'),
-      l: formatNumber(a.average_damage),
-      r: formatNumber(b.average_damage),
+      l: a.average_damage == null ? '-' : formatNumber(a.average_damage),
+      r: b.average_damage == null ? '-' : formatNumber(b.average_damage),
       winner: pick(a.average_damage, b.average_damage),
     },
     {
@@ -114,31 +120,24 @@ const summaryRows = computed(() => {
       r: place(b.best_place),
       winner: pick(a.best_place, b.best_place, true),
     },
+    {
+      key: 'tiers',
+      label: t('compare.tiersWon'),
+      l: won('left'),
+      r: won('right'),
+      winner: pick(won('left'), won('right')),
+    },
   ]
 })
-
-const rows = computed(() =>
-  TIERS.map((tier) => {
-    const left = mine.value[tier] ?? null
-    const right = theirs.value[tier] ?? null
-    const l = left?.damage ?? null
-    const r = right?.damage ?? null
-    let winner = null
-    if (l !== null && (r === null || l > r)) winner = 'left'
-    else if (r !== null && (l === null || r > l)) winner = 'right'
-    return { tier, left, right, winner }
-  }),
-)
-
-const score = computed(() => ({
-  left: rows.value.filter((r) => r.winner === 'left').length,
-  right: rows.value.filter((r) => r.winner === 'right').length,
-}))
 </script>
 
 <template>
-  <section class="panel compare">
-    <h2>{{ $t('compare.title') }}</h2>
+  <section class="compare">
+    <header class="versus">
+      <h3><PlayerName :nickname="me.nickname" :console-type="me.console" /></h3>
+      <span class="muted">{{ $t('compare.heading') }}</span>
+      <h3><PlayerName :nickname="other.nickname" :console-type="other.console" /></h3>
+    </header>
 
     <p v-if="loading" class="muted">{{ $t('common.loading') }}</p>
     <p v-else-if="error" class="alert" role="alert">
@@ -148,328 +147,239 @@ const score = computed(() => ({
       </button>
     </p>
 
-    <div v-else class="table-wrap">
-      <table class="table">
-        <colgroup>
-          <col class="c-tank" />
-          <col class="c-dmg" />
-          <col class="c-mid" />
-          <col class="c-dmg" />
-          <col class="c-tank" />
-        </colgroup>
+    <template v-else>
+      <table class="summary">
+        <caption class="sr-only">
+          {{
+            $t('compare.heading')
+          }}
+        </caption>
+        <tbody>
+          <tr v-for="row in summaryRows" :key="row.key">
+            <td :class="{ win: row.winner === 'left' }">{{ row.l }}</td>
+            <th scope="row">{{ row.label }}</th>
+            <td :class="{ win: row.winner === 'right' }">{{ row.r }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <table class="table tiers">
         <caption class="sr-only">
           {{
             $t('compare.caption', { me: me.nickname, other: other.nickname })
           }}
         </caption>
+        <colgroup>
+          <col />
+          <col class="c-dmg" />
+          <col class="c-tier" />
+          <col class="c-dmg" />
+          <col />
+        </colgroup>
         <thead>
           <tr>
-            <th scope="col" class="side left" colspan="2">
-              <span class="who">
-                <PlayerAvatar :src="me.avatar" :nickname="me.nickname" :size="1.75" />
-                <PlayerName :nickname="me.nickname" :console-type="me.console" colored />
-              </span>
-            </th>
-            <td class="mid-empty" />
-            <th scope="col" class="side right" colspan="2">
-              <span class="who">
-                <PlayerAvatar :src="other.avatar" :nickname="other.nickname" :size="1.75" />
-                <PlayerName :nickname="other.nickname" :console-type="other.console" colored />
-              </span>
-            </th>
+            <th scope="col">{{ $t('common.tank') }}</th>
+            <th scope="col" class="num">Damage</th>
+            <th scope="col" class="center">{{ $t('compare.tier') }}</th>
+            <th scope="col">Damage</th>
+            <th scope="col" class="num">{{ $t('common.tank') }}</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in summaryRows" :key="row.key" class="summary-row">
-            <td class="dmg left" colspan="2" :class="{ win: row.winner === 'left' }">
-              {{ row.l }}
-            </td>
-            <th scope="row" class="tier-col label">{{ row.label }}</th>
-            <td class="dmg right" colspan="2" :class="{ win: row.winner === 'right' }">
-              {{ row.r }}
-            </td>
-          </tr>
-          <tr class="tier-head">
-            <td colspan="2" />
-            <th scope="col" class="tier-col">{{ $t('compare.tier') }}</th>
-            <td colspan="2" />
-          </tr>
           <tr v-for="row in rows" :key="row.tier">
-            <td class="tank left" :class="{ win: row.winner === 'left' }">
+            <td class="tank">
               <div v-if="row.left" class="tank-cell">
-                <img v-if="row.left.tank.img" :src="row.left.tank.img" alt="" class="tank-img" />
-                <span class="tank-name" :title="row.left.tank.name">{{ row.left.tank.name }}</span>
+                <img v-if="row.left.tank.img" :src="row.left.tank.img" alt="" loading="lazy" />
+                <div>
+                  {{ row.left.tank.name }}
+                  <span class="event">
+                    <RouterLink :to="{ name: 'event-detail', params: { id: row.left.event_id } }">{{
+                      row.left.event
+                    }}</RouterLink
+                    >{{ eventSuffix(row.left) }}
+                  </span>
+                </div>
               </div>
             </td>
-            <td class="dmg left" :class="{ win: row.winner === 'left' }">
-              <div class="dmg-cell">
-                <span v-if="row.left" class="ev" :title="eventLabel(row.left)"
-                  >(<RouterLink :to="{ name: 'event-detail', params: { id: row.left.event_id } }">{{
-                    row.left.event
-                  }}</RouterLink
-                  >{{ eventSuffix(row.left) }})</span
-                >
-                <span class="dmg-num">{{ row.left ? formatNumber(row.left.damage) : '—' }}</span>
-              </div>
+            <td class="dmg" :class="{ win: row.winner === 'left' }">
+              {{ row.left ? formatNumber(row.left.damage) : '-' }}
             </td>
-            <th scope="row" class="tier-col">{{ formatTier(row.tier) }}</th>
-            <td class="dmg right" :class="{ win: row.winner === 'right' }">
-              <div class="dmg-cell">
-                <span class="dmg-num">{{ row.right ? formatNumber(row.right.damage) : '—' }}</span>
-                <span v-if="row.right" class="ev" :title="eventLabel(row.right)"
-                  >(<RouterLink
-                    :to="{ name: 'event-detail', params: { id: row.right.event_id } }"
-                    >{{ row.right.event }}</RouterLink
-                  >{{ eventSuffix(row.right) }})</span
-                >
-              </div>
+            <th scope="row">{{ formatTier(row.tier) }}</th>
+            <td class="dmg" :class="{ win: row.winner === 'right' }">
+              {{ row.right ? formatNumber(row.right.damage) : '-' }}
             </td>
-            <td class="tank right" :class="{ win: row.winner === 'right' }">
-              <div v-if="row.right" class="tank-cell right-cell">
-                <span class="tank-name" :title="row.right.tank.name">{{
-                  row.right.tank.name
-                }}</span>
-                <img v-if="row.right.tank.img" :src="row.right.tank.img" alt="" class="tank-img" />
+            <td class="tank">
+              <div v-if="row.right" class="tank-cell">
+                <img v-if="row.right.tank.img" :src="row.right.tank.img" alt="" loading="lazy" />
+                <div>
+                  {{ row.right.tank.name }}
+                  <span class="event">
+                    <RouterLink
+                      :to="{ name: 'event-detail', params: { id: row.right.event_id } }"
+                      >{{ row.right.event }}</RouterLink
+                    >{{ eventSuffix(row.right) }}
+                  </span>
+                </div>
               </div>
             </td>
           </tr>
         </tbody>
-        <tfoot>
-          <tr>
-            <td class="left foot" colspan="2">{{ score.left }}</td>
-            <th scope="row" class="tier-col">{{ $t('compare.tiersWon') }}</th>
-            <td class="right foot" colspan="2">{{ score.right }}</td>
-          </tr>
-        </tfoot>
       </table>
-    </div>
-    <p class="muted note">{{ $t('compare.note') }}</p>
+      <p class="muted note">{{ $t('compare.note') }}</p>
+    </template>
   </section>
 </template>
 
 <style scoped>
-/* Stałe, symetryczne kolumny: środkowa (tiery) leży dokładnie na środku tabeli. */
-.table {
-  min-width: 54rem;
+.compare {
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.versus h3 {
+  margin: 0;
+  font-size: 2.125rem;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.versus h3:last-child {
+  text-align: left;
+}
+
+.summary {
+  width: 100%;
+  max-width: 35rem;
+  margin: 0.9rem auto 1.1rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.summary th,
+.summary td {
+  padding: 0.3rem 0;
+}
+
+.summary th {
+  width: 11.25rem;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.summary td {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary td:last-child {
+  text-align: left;
+}
+
+/* Stałe, symetryczne kolumny: tier leży dokładnie na środku tabeli. */
+.tiers {
   table-layout: fixed;
 }
 
-.c-tank {
-  width: 22%;
-}
-
 .c-dmg {
-  width: 20.5%;
+  width: 7.5rem;
 }
 
-.c-mid {
-  width: 15%;
+.c-tier {
+  width: 5.25rem;
 }
 
-.dmg-cell {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  min-width: 0;
+.tiers th.center {
+  text-align: center;
 }
 
-.dmg.left .dmg-cell {
-  justify-content: flex-end;
+.tiers thead th:first-child,
+.tiers td:first-child {
+  padding-left: 0;
 }
 
-.dmg-num {
-  flex: none;
+.tiers thead th:last-child,
+.tiers td:last-child {
+  padding-right: 0;
 }
 
-/* Event i miejsce w nawiasie – przycinane wielokropkiem, pełny tekst w dymku. */
-.ev {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  color: var(--text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.tiers tbody td {
+  height: 4.125rem;
 }
 
-.ev a {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  text-underline-offset: 2px;
-}
-
-.ev a:hover,
-.ev a:focus-visible {
-  color: var(--accent);
-  text-decoration-color: currentColor;
-}
-
-.mid-empty {
-  border-bottom: 1px solid var(--border);
-}
-
-.tier-head td,
-.tier-head th {
-  padding-block: 0.4rem 0.25rem;
+.tiers tbody tr:last-child > * {
   border-bottom: 0;
+}
+
+.tiers tbody th {
+  padding-inline: 0;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  color: var(--text);
+  background: var(--surface-olive);
+  border-color: var(--border-olive);
+}
+
+.tiers .dmg {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tiers th + .dmg {
+  text-align: left;
+}
+
+.summary .win,
+.tiers .win {
+  color: var(--accent);
 }
 
 .tank-cell {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  min-width: 0;
-}
-
-.right-cell {
-  justify-content: flex-end;
-}
-
-/* Za długa nazwa czołgu kończy się wielokropkiem (pełna w dymku po najechaniu). */
-.tank-name {
-  flex: 0 1 auto;
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Liczby przy środkowej kolumnie – układ lustrzany. */
-.dmg.left {
-  text-align: right;
-}
-
-.dmg.right {
-  text-align: left;
-}
-
-.compare h2 {
-  margin-bottom: 0.5rem;
-}
-
-.summary-row .dmg {
-  font-size: 1.05rem;
-}
-
-.table-wrap {
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-.table th,
-.table td {
-  padding: 0.35rem 0.6rem;
-  vertical-align: middle;
-  border-bottom: 1px solid var(--border);
-}
-
-.side {
-  font-size: 1.05rem;
-}
-
-.who {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.left {
-  text-align: left;
-}
-
-.right {
-  text-align: right;
-}
-
-.tier-col {
-  width: 5rem;
-  text-align: center;
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  background: color-mix(in srgb, var(--border) 35%, transparent);
-}
-
-tbody .tier-col {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.tank {
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.tank-img {
-  width: 3.5rem;
-  height: 2rem;
-  object-fit: contain;
-  vertical-align: middle;
-}
-
-.tank-name {
-  color: var(--text-muted);
-}
-
-.dmg {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.win {
-  background: color-mix(in srgb, #1a7f37 14%, transparent);
-}
-
-.win.dmg {
-  color: #1a7f37;
-}
-
-@media (prefers-color-scheme: dark) {
-  .win.dmg {
-    color: #56d364;
-  }
-}
-
-.label {
-  padding-inline: 0.3rem;
+  gap: 1rem;
+  line-height: 1.25;
   overflow-wrap: anywhere;
-  font-size: 0.75rem !important;
-  font-weight: 600 !important;
-  color: var(--text-muted) !important;
 }
 
-.spacer td {
-  padding: 0.4rem;
-  border-bottom: 0;
+.tank-cell img {
+  flex: none;
+  width: 6rem;
+  height: 3.375rem;
+  object-fit: contain;
 }
 
-.foot.left {
+.tank:last-child .tank-cell {
+  flex-direction: row-reverse;
   text-align: right;
 }
 
-.foot.right {
-  text-align: left;
+/* Czołgi patrzą na siebie. */
+.tank:last-child img {
+  transform: scaleX(-1);
 }
 
-.foot {
-  font-size: 1.25rem;
-  font-weight: 700;
-  border-bottom: 0;
-}
-
-tfoot .tier-col {
-  border-bottom: 0;
+.event {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
 }
 
 .note {
@@ -481,5 +391,79 @@ tfoot .tier-col {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+}
+
+@media (max-width: 48rem) {
+  .compare {
+    padding: 1rem 0.75rem;
+  }
+
+  .versus {
+    gap: 1.5rem;
+  }
+
+  .versus h3 {
+    font-size: 1.5rem;
+  }
+
+  .versus .muted {
+    display: none;
+  }
+
+  .versus {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summary th {
+    width: 8.75rem;
+  }
+
+  .tiers th,
+  .tiers td {
+    padding-inline: 0.25rem;
+  }
+
+  .tiers thead th {
+    font-size: 0.8125rem;
+  }
+
+  .c-dmg {
+    width: 4.25rem;
+  }
+
+  .c-tier {
+    width: 2.75rem;
+  }
+
+  .tiers tbody th {
+    font-size: 1.375rem;
+  }
+
+  .tiers .dmg {
+    font-size: 1.4375rem;
+  }
+
+  .tank-cell,
+  .tank:last-child .tank-cell {
+    flex-direction: column;
+    gap: 0.1rem;
+    align-items: flex-start;
+    padding-block: 0.4rem;
+    font-size: 0.875rem;
+  }
+
+  .tank:last-child .tank-cell {
+    align-items: flex-end;
+  }
+
+  .tank-cell img {
+    width: 4rem;
+    height: 2.25rem;
+  }
+
+  .event {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
 }
 </style>
