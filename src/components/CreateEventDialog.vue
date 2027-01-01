@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import * as eventsApi from '@/api/events'
 import FormField from '@/components/FormField.vue'
-import { TANK_TYPE_OPTIONS, TIER_OPTIONS } from '@/utils/format'
+import { TANK_TYPE_OPTIONS, TIER_OPTIONS, userTimeZone } from '@/utils/format'
 
 const { t } = useI18n({ useScope: 'global' })
 const emit = defineEmits(['created'])
@@ -151,6 +151,7 @@ defineExpose({ open })
           required
         />
       </div>
+      <p class="muted zone-hint">{{ $t('createEvent.timeZoneHint', { zone: userTimeZone() }) }}</p>
 
       <div class="two">
         <div class="field">
@@ -207,6 +208,10 @@ defineExpose({ open })
 h2 {
   margin: 0;
   font-size: 1.25rem;
+}
+
+.zone-hint {
+  margin: -0.5rem 0 0;
 }
 
 .two {

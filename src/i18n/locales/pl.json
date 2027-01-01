@@ -306,7 +306,8 @@
   "createEvent": {
     "title": "Dodaj wydarzenie",
     "endBeforeStart": "Data końca musi być późniejsza niż data startu.",
-    "lockedHint": "Typu czołgu i tieru nie da się zmienić po dołączeniu pierwszych graczy."
+    "lockedHint": "Typu czołgu i tieru nie da się zmienić po dołączeniu pierwszych graczy.",
+    "timeZoneHint": "Godziny w Twojej strefie czasowej: {zone}"
   },
   "leaderboard": {
     "title": "Tabela wyników",

@@ -9,7 +9,7 @@ import MyScoreCard from '@/components/MyScoreCard.vue'
 import PageBand from '@/components/PageBand.vue'
 import PlayerName from '@/components/PlayerName.vue'
 import { useAuthStore } from '@/stores/auth'
-import { formatDateTime } from '@/utils/format'
+import { formatDateTimeZone } from '@/utils/format'
 
 const POLL_INTERVAL_MS = 60_000
 
@@ -116,9 +116,9 @@ const loginLink = computed(() => ({ name: 'login', query: { redirect: route.full
             <p v-if="event.description" class="description">{{ event.description }}</p>
             <dl class="facts">
               <dt>Start</dt>
-              <dd>{{ formatDateTime(event.start_date) }}</dd>
+              <dd>{{ formatDateTimeZone(event.start_date) }}</dd>
               <dt>{{ $t('common.end') }}</dt>
-              <dd>{{ formatDateTime(event.end_date) }}</dd>
+              <dd>{{ formatDateTimeZone(event.end_date) }}</dd>
               <dt>{{ $t('eventInfo.participants') }}</dt>
               <dd>{{ event.participants_count }}</dd>
               <dt>{{ $t('eventInfo.organizerLabel') }}</dt>

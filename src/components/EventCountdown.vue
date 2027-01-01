@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { useNow } from '@/composables/useNow'
-import { formatDateTime, formatDuration } from '@/utils/format'
+import { formatDateTimeZone, formatDuration } from '@/utils/format'
 
 const { t } = useI18n({ useScope: 'global' })
 const props = defineProps({
@@ -18,7 +18,7 @@ const phase = computed(() => {
   const end = new Date(props.event.end_date).getTime()
 
   if (props.event.is_finished) {
-    return { label: t('eventInfo.finished'), value: formatDateTime(props.event.end_date) }
+    return { label: t('eventInfo.finished'), value: formatDateTimeZone(props.event.end_date) }
   }
   if (now.value < start) {
     return { label: t('eventInfo.untilStart'), value: formatDuration(start - now.value) }

@@ -306,7 +306,8 @@
   "createEvent": {
     "title": "Add event",
     "endBeforeStart": "The end date must be later than the start date.",
-    "lockedHint": "Tank type and tier can't be changed once the first players have joined."
+    "lockedHint": "Tank type and tier can't be changed once the first players have joined.",
+    "timeZoneHint": "Times are in your time zone: {zone}"
   },
   "leaderboard": {
     "title": "Leaderboard",

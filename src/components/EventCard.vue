@@ -6,7 +6,7 @@ import EventCountdown from '@/components/EventCountdown.vue'
 import EventJoin from '@/components/EventJoin.vue'
 import PlayerLink from '@/components/PlayerLink.vue'
 import { useAuthStore } from '@/stores/auth'
-import { formatDateTime, formatNumber, formatTankType, formatTier } from '@/utils/format'
+import { formatDateRange, formatNumber, formatTankType, formatTier } from '@/utils/format'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('@/api/events').Event>} */
@@ -42,7 +42,7 @@ const mineInTop = computed(
         }}
       </p>
       <p class="muted">
-        {{ formatDateTime(event.start_date) }} – {{ formatDateTime(event.end_date) }}<br />
+        {{ formatDateRange(event.start_date, event.end_date) }}<br />
         {{ $t('eventCard.players', { count: event.participants_count ?? 0 }) }}
       </p>
       <template v-if="!event.is_finished">

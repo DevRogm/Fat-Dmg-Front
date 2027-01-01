@@ -7,6 +7,7 @@ const INTL_LOCALES = { pl: 'pl-PL', en: 'en-GB' }
 const intlLocale = () => INTL_LOCALES[locale.value] ?? 'pl-PL'
 
 const dateTimeFormats = {}
+const zoneFormats = {}
 const numberFormats = {}
 
 const dateTimeFormat = () =>
@@ -14,6 +15,9 @@ const dateTimeFormat = () =>
     dateStyle: 'medium',
     timeStyle: 'short',
   }))
+// Osobny format, bo Intl nie pozwala łączyć timeZoneName z dateStyle/timeStyle.
+const zoneFormat = () =>
+  (zoneFormats[intlLocale()] ??= new Intl.DateTimeFormat(intlLocale(), { timeZoneName: 'short' }))
 const numberFormat = () =>
   (numberFormats[intlLocale()] ??= new Intl.NumberFormat(intlLocale(), { useGrouping: 'always' }))
 
@@ -49,6 +53,25 @@ const NATIONS = new Set([
 
 /** @param {string|null|undefined} iso */
 export const formatDateTime = (iso) => (iso ? dateTimeFormat().format(new Date(iso)) : '—')
+
+/** Skrót strefy użytkownika w danym dniu (CET / CEST, a gdy brak skrótu: GMT-5). */
+const zoneName = (iso) =>
+  zoneFormat()
+    .formatToParts(new Date(iso))
+    .find((part) => part.type === 'timeZoneName')?.value ?? ''
+
+/** Jak formatDateTime, ale ze skrótem strefy, np. "2 sty 2027, 20:00 CET". */
+export const formatDateTimeZone = (iso) =>
+  iso ? `${formatDateTime(iso)} ${zoneName(iso)}`.trim() : '—'
+
+/** "start – koniec CET"; strefa przy obu datach tylko, gdy w trakcie zmienia się czas letni/zimowy. */
+export function formatDateRange(start, end) {
+  const sameZone = start && end && zoneName(start) === zoneName(end)
+  return `${sameZone ? formatDateTime(start) : formatDateTimeZone(start)} – ${formatDateTimeZone(end)}`
+}
+
+/** Nazwa strefy czasowej urządzenia, np. "Europe/Warsaw". */
+export const userTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 
 /** @param {number|null|undefined} value */
 export const formatNumber = (value) => (value == null ? '—' : numberFormat().format(value))

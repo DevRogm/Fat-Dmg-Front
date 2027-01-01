@@ -5,7 +5,7 @@ import EventCountdown from '@/components/EventCountdown.vue'
 import EventJoin from '@/components/EventJoin.vue'
 import PageBand from '@/components/PageBand.vue'
 import PlayerName from '@/components/PlayerName.vue'
-import { formatDateTime, formatTankType, formatTier } from '@/utils/format'
+import { formatDateRange, formatTankType, formatTier } from '@/utils/format'
 
 defineProps({
   /** @type {import('vue').PropType<import('@/api/events').Event>} */
@@ -40,7 +40,7 @@ defineEmits(['joined'])
       <EventCountdown :event="event" />
       <div v-if="!detail" class="info">
         <span class="muted">
-          {{ formatDateTime(event.start_date) }} – {{ formatDateTime(event.end_date) }}
+          {{ formatDateRange(event.start_date, event.end_date) }}
         </span>
         <span>
           {{ $t('eventInfo.organizer') }}
