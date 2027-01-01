@@ -144,14 +144,24 @@ async function submit() {
 
         <div class="field">
           <label for="report-image">{{ $t('reports.image') }}</label>
-          <input
-            id="report-image"
-            ref="fileInput"
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            :aria-invalid="errors.image ? 'true' : undefined"
-            @change="onFileChange"
-          />
+          <!-- Natywny przycisk pliku ma język przeglądarki, nie strony – stąd ukryty input i własny. -->
+          <div class="file-picker">
+            <input
+              id="report-image"
+              ref="fileInput"
+              class="sr-only"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              :aria-invalid="errors.image ? 'true' : undefined"
+              @change="onFileChange"
+            />
+            <label for="report-image" class="btn btn-secondary btn-small file-button">{{
+              $t('reports.browse')
+            }}</label>
+            <span class="file-name" :class="{ empty: !image }">{{
+              image ? image.name : $t('reports.noFile')
+            }}</span>
+          </div>
           <p v-if="errors.image" class="field-error">{{ errors.image }}</p>
         </div>
 
@@ -214,5 +224,38 @@ async function submit() {
 
 textarea {
   resize: vertical;
+}
+
+.file-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.file-picker .file-button {
+  flex-shrink: 0;
+  color: var(--text);
+}
+
+.file-picker input:focus-visible + .file-button {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.file-picker input[aria-invalid='true'] + .file-button {
+  border-color: var(--danger);
+}
+
+.file-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-name.empty {
+  color: var(--text-muted);
 }
 </style>

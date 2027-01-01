@@ -240,6 +240,8 @@
     "intro": "Znalazłeś błąd w aplikacji albo masz uwagę? Opisz problem, a jeśli możesz, dołącz zrzut ekranu.",
     "thanks": "Dziękujemy! Zgłoszenie zostało wysłane.",
     "image": "Zdjęcie (opcjonalnie, do 5 MB)",
+    "browse": "Przeglądaj…",
+    "noFile": "Nie wybrano pliku",
     "badFormat": "Dozwolone formaty: JPEG, PNG, WebP, GIF.",
     "tooBig": "Zdjęcie może mieć maksymalnie 5 MB.",
     "submit": "Wyślij zgłoszenie"

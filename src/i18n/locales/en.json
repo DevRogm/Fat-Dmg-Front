@@ -240,6 +240,8 @@
     "intro": "Found a bug in the app or have some feedback? Describe the problem and, if you can, attach a screenshot.",
     "thanks": "Thank you! Your report has been sent.",
     "image": "Image (optional, up to 5 MB)",
+    "browse": "Browse…",
+    "noFile": "No file selected",
     "badFormat": "Allowed formats: JPEG, PNG, WebP, GIF.",
     "tooBig": "The image can be at most 5 MB.",
     "submit": "Send report"
