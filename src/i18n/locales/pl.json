@@ -404,9 +404,37 @@
     "questions": "Najczęstsze pytania",
     "loginToReport": "{link}, aby wysłać zgłoszenie.",
     "items": {
+      "about": {
+        "q": "Co to jest FATDMG?",
+        "a": "FATDMG to aplikacja dla graczy konsolowej wersji World of Tanks. Rywalizujesz w niej w wydarzeniach: w wyznaczonym czasie, czołgami określonego tieru i typu, walczysz o jak największe uszkodzenia zadane w jednej bitwie."
+      },
       "activation": {
         "q": "Jak aktywować profil?",
-        "a": "Po rejestracji wybierz w zakładce Aktywacja nick i konsolę. Aplikacja wylosuje czołg – rozegraj nim co najmniej jedną bitwę, a potem kliknij „Zweryfikuj”. Liczy się tylko bitwa rozegrana po rozpoczęciu aktywacji, a na weryfikację masz godzinę."
+        "a": "Po rejestracji wybierz w zakładce Aktywacja nick i konsolę. Aplikacja wylosuje czołg III tieru (bez czołgów premium) – rozegraj nim co najmniej jedną bitwę, a potem kliknij „Zweryfikuj”. Liczy się tylko bitwa rozegrana po rozpoczęciu aktywacji, a na weryfikację masz godzinę."
+      },
+      "join": {
+        "q": "Jak wziąć udział w wydarzeniu?",
+        "a": "Aktywuj profil, a potem dołącz do trwającego wydarzenia. Liczą się tylko bitwy rozegrane po dołączeniu, czołgiem wymaganego tieru i typu."
+      },
+      "tanks": {
+        "q": "Jakie tiery i typy czołgów biorą udział w wydarzeniach?",
+        "a": "W wydarzeniach biorą udział czołgi od IV do X tieru, wszystkich typów oprócz artylerii. Każde wydarzenie ma wyznaczony jeden tier i jeden typ czołgu."
+      },
+      "coldWar": {
+        "q": "Czy bitwy z Zimnej Wojny są brane pod uwagę?",
+        "a": "Nie. Bitwy rozegrane w trybie Zimna Wojna nie liczą się w wydarzeniach."
+      },
+      "scoring": {
+        "q": "Jak liczony jest wynik?",
+        "a": "Liczy się Twój najlepszy damage z jednej bitwy, a nie suma. Przy remisie wyżej jest gracz, który osiągnął wynik wcześniej."
+      },
+      "missingBattle": {
+        "q": "Dlaczego nie widzę swojej bitwy?",
+        "a": "Statystyki z gry mogą pojawić się z opóźnieniem. Jeśli szybko rozegrasz kilka bitew tym samym czołgiem, mogą nie zostać zapisane, bo aplikacja musi odczytać każdą z osobna."
+      },
+      "prizes": {
+        "q": "Czy można coś wygrać w FATDMG?",
+        "a": "Na razie nie ma nagród. Planujemy je wprowadzić, gdy na stronie będzie więcej graczy. Ich forma nie jest jeszcze znana."
       },
       "follow": {
         "q": "Jak obserwować innych graczy?",

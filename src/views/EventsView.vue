@@ -36,7 +36,7 @@ const filters = computed(() => {
   const tier = Number(q.tier)
   return {
     status: q.status === 'running' || q.status === 'finished' ? q.status : 'all',
-    tier: Number.isInteger(tier) && tier >= 1 && tier <= 10 ? tier : '',
+    tier: TIER_OPTIONS.some((o) => o.value === tier) ? tier : '',
     type: TANK_TYPE_OPTIONS.some((o) => o.value === q.type) ? q.type : '',
     page: Math.max(1, Number.parseInt(q.page, 10) || 1),
   }

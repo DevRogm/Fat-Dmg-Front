@@ -13,7 +13,19 @@ const { t } = useI18n({ useScope: 'global' })
 const auth = useAuthStore()
 
 /** Pytania z tłumaczeń: faq.items.<id>.q / .a – nowe dopisujesz tu i w plikach językowych. */
-const FAQ_ITEMS = ['activation', 'follow', 'compare', 'avatar']
+const FAQ_ITEMS = [
+  'about',
+  'activation',
+  'join',
+  'tanks',
+  'coldWar',
+  'scoring',
+  'missingBattle',
+  'prizes',
+  'follow',
+  'compare',
+  'avatar',
+]
 const title = ref('')
 const description = ref('')
 /** @type {import('vue').Ref<File|null>} */

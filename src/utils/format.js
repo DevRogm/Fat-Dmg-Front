@@ -97,9 +97,9 @@ export function formatDuration(ms) {
   return days > 0 ? `${days} ${t('format.daysShort')} ${hms}` : hms
 }
 
-/** Opcje do filtrów i formularzy (bez "unknown"). `label` jest getterem, więc zmienia się wraz z językiem. */
+/** Opcje do filtrów i formularzy eventów (bez "unknown" i artylerii, która nie bierze w nich udziału). `label` jest getterem, więc zmienia się wraz z językiem. */
 export const TANK_TYPE_OPTIONS = Object.keys(TANK_TYPE_KEYS)
-  .filter((value) => value !== 'unknown')
+  .filter((value) => value !== 'unknown' && value !== 'SPG')
   .map((value) => ({
     value,
     get label() {
@@ -107,4 +107,9 @@ export const TANK_TYPE_OPTIONS = Object.keys(TANK_TYPE_KEYS)
     },
   }))
 
-export const TIER_OPTIONS = ROMAN.map((label, index) => ({ value: index + 1, label }))
+/** Eventy są rozgrywane na tierach IV–X. */
+export const MIN_EVENT_TIER = 4
+
+export const TIER_OPTIONS = ROMAN.map((label, index) => ({ value: index + 1, label })).filter(
+  ({ value }) => value >= MIN_EVENT_TIER,
+)

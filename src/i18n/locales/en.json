@@ -404,9 +404,37 @@
     "questions": "Frequently asked questions",
     "loginToReport": "{link} to send a report.",
     "items": {
+      "about": {
+        "q": "What is FATDMG?",
+        "a": "FATDMG is an app for players of the console version of World of Tanks. You compete in events: within a set time, using tanks of a given tier and type, you try to deal as much damage as possible in a single battle."
+      },
       "activation": {
         "q": "How do I activate my profile?",
-        "a": "After signing up, choose your nickname and console in the Activation tab. The app picks a tank – play at least one battle with it, then click “Verify”. Only a battle played after the activation started counts, and you have one hour to verify."
+        "a": "After signing up, choose your nickname and console in the Activation tab. The app picks a random tier III tank (no premium tanks) – play at least one battle with it, then click “Verify”. Only a battle played after the activation started counts, and you have one hour to verify."
+      },
+      "join": {
+        "q": "How do I take part in an event?",
+        "a": "Activate your profile, then join the running event. Only battles played after joining count, in a tank of the required tier and type."
+      },
+      "tanks": {
+        "q": "Which tank tiers and types take part in events?",
+        "a": "Events are played with tier IV to X tanks of every type except artillery. Each event has one set tier and one tank type."
+      },
+      "coldWar": {
+        "q": "Do Cold War battles count?",
+        "a": "No. Battles played in the Cold War mode do not count in events."
+      },
+      "scoring": {
+        "q": "How is the score calculated?",
+        "a": "Your best damage in a single battle counts, not the total. If there is a tie, the player who reached the score first is ranked higher."
+      },
+      "missingBattle": {
+        "q": "Why can't I see my battle?",
+        "a": "Statistics from the game may appear with a delay. If you quickly play several battles in the same tank, they may not be saved, because the app has to read each one separately."
+      },
+      "prizes": {
+        "q": "Can I win anything in FATDMG?",
+        "a": "There are no prizes yet. We plan to introduce them once more players join the site. What they will be has not been decided yet."
       },
       "follow": {
         "q": "How do I follow other players?",
