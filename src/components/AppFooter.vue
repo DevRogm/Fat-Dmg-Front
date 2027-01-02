@@ -1,12 +1,11 @@
 <script setup>
-import logo from '@/assets/logo.webp'
 import YoutubeLink from '@/components/YoutubeLink.vue'
 </script>
 
 <template>
   <footer class="footer">
     <div class="container footer-inner">
-      <img :src="logo" alt="" class="footer-logo" />
+      <img src="/favicon.png" alt="" class="footer-logo" />
       <YoutubeLink />
     </div>
   </footer>
@@ -22,15 +21,15 @@ import YoutubeLink from '@/components/YoutubeLink.vue'
 .footer-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 1.1rem;
+  justify-content: flex-end;
+  gap: 0; /* ikona pocisku ma własny przezroczysty margines */
+  padding-block: 0.5rem;
   font-size: 0.9375rem;
 }
 
 .footer-logo {
   display: block;
-  width: auto;
-  height: 5.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
 }
 </style>
