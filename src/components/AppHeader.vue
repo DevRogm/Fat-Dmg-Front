@@ -170,7 +170,7 @@ async function logout() {
 .nav-links a {
   padding-top: 0.25rem;
   font-family: var(--font-display);
-  font-size: 1.3125rem;
+  font-size: 1.4375rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--text-muted);
@@ -266,7 +266,7 @@ async function logout() {
   .nav-links a {
     justify-self: start;
     padding-top: 0.5rem;
-    font-size: 1.5rem;
+    font-size: 1.625rem;
   }
 
   .nav-user {
